@@ -15,7 +15,8 @@
     "agents",
     "code-review",
     "release",
-    "clickup"
+    "github",
+    "gitlab"
   ],
   "license": "MIT"
 }

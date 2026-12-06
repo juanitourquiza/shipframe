@@ -45,6 +45,10 @@ https://shipframe.hackeruna.com/
 
 For non-trivial code changes, run the QA agent after planning when the host supports it; otherwise use the `tdd` skill. QA does not require ClickUp: without tracker access, it returns a local test manifest.
 
+ClickUp is optional. The Claude Code plugin no longer registers the ClickUp MCP
+server by default; teams that track work in ClickUp can connect it with
+`claude mcp add --transport http clickup https://mcp.clickup.com/mcp`.
+
 | Skill | What it does |
 |---|---|
 | `init-project` | Scans a repo, records detected stack context, and suggests matching optional technology packs. |
@@ -186,6 +190,10 @@ The PULSAI profile is intentionally optional: it is useful for PULSAI-style proj
 curl -fsSL https://raw.githubusercontent.com/juanitourquiza/shipframe/main/install.sh | bash
 ```
 
+The one-line installer checks out the latest stable release tag. Set
+`SHIPFRAME_REF=main` (or a specific tag such as `v1.2.0`) to install another
+revision.
+
 ### macOS with Homebrew
 
 ```bash
@@ -193,6 +201,9 @@ brew tap juanitourquiza/shipframe
 brew install shipframe
 shipframe install --codex
 ```
+
+After `brew upgrade shipframe`, re-run the same `shipframe install --<target>`
+command so linked skills follow the new version.
 
 If your Homebrew version requires tap trust, run the exact trust command it
 prints (for example, `brew trust --formula juanitourquiza/shipframe/shipframe`)
@@ -726,6 +737,9 @@ opciones de instalación, FAQ y enlaces al repositorio de GitHub.
 curl -fsSL https://raw.githubusercontent.com/juanitourquiza/shipframe/main/install.sh | bash
 ```
 
+El instalador usa el último tag estable publicado. Define `SHIPFRAME_REF=main`
+(o un tag como `v1.2.0`) para instalar otra revisión.
+
 En macOS también puedes instalar ShipFrame con Homebrew:
 
 ```bash
@@ -733,6 +747,9 @@ brew tap juanitourquiza/shipframe
 brew install shipframe
 shipframe install --codex
 ```
+
+Después de `brew upgrade shipframe`, vuelve a ejecutar el mismo
+`shipframe install --<target>` para que los skills enlazados usen la nueva versión.
 
 Si tu versión de Homebrew exige confianza para taps externos, ejecuta el comando
 exacto que Homebrew imprime (por ejemplo,

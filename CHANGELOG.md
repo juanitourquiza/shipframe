@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Homebrew: the wrapper now runs the installer from the version-stable
+  `opt_libexec` path (exported as `SHIPFRAME_SOURCE_DIR`), so Codex, OpenCode,
+  and Agent Skills links keep resolving after `brew upgrade` and `brew cleanup`.
+- Claude Code plugin: removed the `SubagentStart` hook that asked the model to
+  record an "analytics trace" no tool could record, which wasted context on
+  every subagent start.
+
+### Changed
+- The one-line installer checks out the latest stable release tag instead of
+  unreleased `main`. `SHIPFRAME_REF` selects another tag or branch.
+- The ClickUp MCP server is now opt-in instead of registered for every plugin
+  user; ClickUp workflows keep working once the server is connected.
+- Removed the empty marketplace owner email and the `clickup` keyword from the
+  plugin manifests.
+
 ## v1.2.0 — 2026-11-14
 
 ### Added

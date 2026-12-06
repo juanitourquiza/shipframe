@@ -1,9 +1,5 @@
 {
   "mcpServers": {
-    "clickup": {
-      "type": "http",
-      "url": "https://mcp.clickup.com/mcp"
-    },
     "playwright-test": {
       "command": "npx",
       "args": [

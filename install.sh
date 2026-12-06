@@ -270,7 +270,8 @@ PLUGIN_REPO="https://github.com/juanitourquiza/shipframe.git"
 PLUGIN_CACHE="${XDG_DATA_HOME:-$HOME/.local/share}/shipframe"
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/shipframe"
 MANIFEST_FILE="$STATE_DIR/install-state.json"
-SOURCE_DIR=""
+# Package managers (e.g. Homebrew) pass a version-stable path so links survive upgrades.
+SOURCE_DIR="${SHIPFRAME_SOURCE_DIR:-}"
 _USE_HTTPS_FALLBACK=false
 
 resolve_source_dir() {
@@ -280,17 +281,33 @@ resolve_source_dir() {
     SOURCE_DIR="$(cd "$(dirname "$src")" && pwd)"
     return
   fi
+  command -v git >/dev/null 2>&1 || { echo "Error: Git is required to download ShipFrame." >&2; exit 1; }
   if [ -d "$PLUGIN_CACHE/.git" ]; then
-    command -v git >/dev/null 2>&1 || { echo "Error: Git is required to update the ShipFrame cache." >&2; exit 1; }
     echo "Updating plugin cache at $PLUGIN_CACHE..."
-    git -C "$PLUGIN_CACHE" pull --ff-only --quiet
+    git -C "$PLUGIN_CACHE" fetch --quiet --tags origin
   else
-    command -v git >/dev/null 2>&1 || { echo "Error: Git is required to download ShipFrame." >&2; exit 1; }
     echo "Cloning plugin into $PLUGIN_CACHE..."
     mkdir -p "$(dirname "$PLUGIN_CACHE")"
     git clone --quiet "$PLUGIN_REPO" "$PLUGIN_CACHE"
   fi
+  checkout_cache_ref
   SOURCE_DIR="$PLUGIN_CACHE"
+}
+
+# Install the latest stable release tag by default; SHIPFRAME_REF=main (or any
+# tag/branch) opts into another revision.
+checkout_cache_ref() {
+  local ref="${SHIPFRAME_REF:-}"
+  if [ -z "$ref" ]; then
+    ref="$(git -C "$PLUGIN_CACHE" tag --list 'v[0-9]*' --sort=-v:refname | grep -v -- '-' | head -n 1 || true)"
+    [ -n "$ref" ] || ref="main"
+  fi
+  if git -C "$PLUGIN_CACHE" show-ref --verify --quiet "refs/remotes/origin/$ref"; then
+    git -C "$PLUGIN_CACHE" checkout --quiet -B "$ref" "origin/$ref" || { echo "Error: could not check out branch $ref in $PLUGIN_CACHE" >&2; exit 1; }
+  else
+    git -C "$PLUGIN_CACHE" checkout --quiet --detach "$ref" || { echo "Error: unknown ShipFrame ref '$ref' (set SHIPFRAME_REF to a release tag or branch)" >&2; exit 1; }
+  fi
+  echo "Using ShipFrame $ref"
 }
 
 _ssh_works() {

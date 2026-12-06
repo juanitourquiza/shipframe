@@ -1,8 +1,7 @@
 {
   "name": "shipframe",
   "owner": {
-    "name": "Juan Urquiza",
-    "email": ""
+    "name": "Juan Urquiza"
   },
   "metadata": {
     "description": "AI coding workflows for teams that plan, prove, and ship.",
@@ -30,7 +29,6 @@
         "code-review",
         "release",
         "deploy-evidence",
-        "clickup",
         "codex",
         "claude-code",
         "opencode",
