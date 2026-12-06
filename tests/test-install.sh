@@ -396,6 +396,29 @@ for action_log in \
   fi
 done
 
+# AGENTS.md-compatible target, --version, and upgrade.
+AG_HOME="$TMP/agents-home"; AG_STATE="$TMP/agents-state"; AG_PROJ="$TMP/agents-project"
+mkdir -p "$AG_HOME" "$AG_PROJ"
+printf '# Project rules\n\nKeep me.\n' > "$AG_PROJ/AGENTS.md"
+expected_version="$(node -p "require('$ROOT/.claude-plugin/plugin.json').version")"
+[ "$(HOME="$AG_HOME" XDG_STATE_HOME="$AG_STATE" "$ROOT/install.sh" --version)" = "shipframe $expected_version" ]
+if HOME="$AG_HOME" XDG_STATE_HOME="$AG_STATE" "$ROOT/install.sh" upgrade </dev/null >"$TMP/upgrade-empty.log" 2>&1; then
+  echo "upgrade without recorded installs should fail" >&2; exit 1
+fi
+grep -Fq 'No recorded ShipFrame installs' "$TMP/upgrade-empty.log"
+CI=true HOME="$AG_HOME" XDG_STATE_HOME="$AG_STATE" "$ROOT/install.sh" --agents --project-dir "$AG_PROJ" </dev/null >"$TMP/agents-install.log" 2>&1
+[ -L "$AG_HOME/.agents/skills/code-review" ]
+[ "$(grep -c 'BEGIN shipframe' "$AG_PROJ/AGENTS.md")" = 1 ]
+grep -Fq 'Keep me.' "$AG_PROJ/AGENTS.md"
+(cd "$TMP" && CI=true HOME="$AG_HOME" XDG_STATE_HOME="$AG_STATE" "$ROOT/install.sh" upgrade </dev/null >"$TMP/agents-upgrade.log" 2>&1)
+grep -Fq 'Upgrading ShipFrame' "$TMP/agents-upgrade.log"
+grep -Fq 'replaced managed block' "$TMP/agents-upgrade.log"
+[ "$(grep -c 'BEGIN shipframe' "$AG_PROJ/AGENTS.md")" = 1 ]
+HOME="$AG_HOME" XDG_STATE_HOME="$AG_STATE" "$ROOT/install.sh" --uninstall --agents --yes --project-dir "$AG_PROJ" </dev/null >"$TMP/agents-uninstall.log" 2>&1
+! grep -q 'BEGIN shipframe' "$AG_PROJ/AGENTS.md"
+grep -Fq 'Keep me.' "$AG_PROJ/AGENTS.md"
+[ ! -e "$AG_HOME/.agents/skills/code-review" ]
+
 [ "$REPO_MEMORY_BEFORE" = "$(repo_memory_snapshot)" ] || { echo "Installer changed repository project-memory state" >&2; exit 1; }
 
 echo "test-install ok"

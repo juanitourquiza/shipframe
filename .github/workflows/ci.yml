@@ -46,3 +46,13 @@ jobs:
         run: ./tests/test-herdr-plugin.sh
       - name: Build OpenAI/Codex plugin bundle
         run: ./tests/test-openai-plugin-build.sh
+      - name: Release manifests share one version
+        run: node scripts/release-version.cjs check
+      - name: Test npm/npx entry point
+        run: node tests/test-npm-cli.js
+      - name: Test GitLab MR review helper
+        run: python3 tests/test_pr_review_gitlab.py
+      - name: Test PR review platform detection
+        run: bash tests/test-pr-review-platform.sh
+      - name: Test project-memory contract and state
+        run: bash tests/test-project-memory-contract.sh && bash tests/test-project-memory-state.sh

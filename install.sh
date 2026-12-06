@@ -29,10 +29,16 @@ Install targets:
   --opencode     Install for OpenCode (skills + converted agents).
   --codex        Install for Codex CLI (skills + orchestrator workflow).
   --codex-agents Install ShipFrame native Codex roles globally (explorer + reviewer; opt-in).
+  --agents       Install for AGENTS.md / Agent Skills hosts (Cursor, Gemini CLI, Copilot,
+                 Windsurf, Cline, ...): skills in ~/.agents/skills + workflow block in
+                 <project-dir>/AGENTS.md.
   --all          Install for Claude Code, OpenCode, and Codex (shared skills for each host).
 
 Actions:
   install        Default action. Preserves the v0.3 command behavior.
+  upgrade        Update the ShipFrame source (one-line installs) and re-run install for
+                 every target recorded in the install state.
+  --version      Print the installed ShipFrame version.
   --doctor       Read-only diagnostics. Use --repo-only for CI-safe repo checks.
   --repair       Repair ShipFrame-owned artifacts. Dry-run unless --yes is passed.
   --uninstall    Remove ShipFrame-owned artifacts. Dry-run unless --yes is passed.
@@ -56,6 +62,8 @@ Options:
 
 Examples:
   ./install.sh --codex
+  ./install.sh --agents --project-dir ~/code/my-app
+  ./install.sh upgrade
   ./install.sh --doctor --repo-only
   ./install.sh --repair --opencode --yes
   ./install.sh --uninstall --all --yes --purge
@@ -83,6 +91,8 @@ NO_STAR_ASK=false
 while [ "$#" -gt 0 ]; do
   case "$1" in
     install) ACTION="install" ;;
+    upgrade|--upgrade) ACTION="upgrade" ;;
+    version|--version|-V) ACTION="version" ;;
     --doctor|--check) ACTION="doctor" ;;
     --repair) ACTION="repair" ;;
     --uninstall) ACTION="uninstall" ;;
@@ -93,6 +103,7 @@ while [ "$#" -gt 0 ]; do
     --opencode) TARGET="opencode" ;;
     --codex) TARGET="codex" ;;
     --codex-agents) CODEX_AGENTS=true ;;
+    --agents) TARGET="agents" ;;
     --all) TARGET="all" ;;
     --repo-only) REPO_ONLY=true ;;
     --yes) YES=true ;;
@@ -222,7 +233,7 @@ if ! command -v node >/dev/null 2>&1; then
   exit 1
 fi
 
-print_banner
+[ "$ACTION" = "version" ] || print_banner
 
 prompt_choice() {
   local choice=""
@@ -259,7 +270,7 @@ prompt_choice() {
   done
 }
 
-if [ -z "$TARGET" ] && [ "$ACTION" != "doctor" ]; then
+if [ -z "$TARGET" ] && [ "$ACTION" != "doctor" ] && [ "$ACTION" != "upgrade" ] && [ "$ACTION" != "version" ]; then
   prompt_choice
 fi
 if [ -z "$TARGET" ] && [ "$ACTION" = "doctor" ] && [ "$REPO_ONLY" = false ]; then
@@ -864,6 +875,34 @@ install_codex_skills() {
   echo ""
   link_skills "$HOME/.codex/skills" "install"
 }
+# inject_managed_block <source.md> <destination AGENTS.md> <repair-hint>
+inject_managed_block() {
+  node - "$1" "$2" "$3" <<'JS'
+const fs=require('fs'); const [,,src,dst,hint]=process.argv;
+const BEGIN='<!-- BEGIN shipframe (managed by install.sh — do not edit) -->'; const END='<!-- END shipframe -->';
+const content=fs.readFileSync(src,'utf8').trim(); const block=`${BEGIN}\n<!-- shipframe-block-version: 1 -->\n${content}\n${END}`;
+let existing=fs.existsSync(dst)?fs.readFileSync(dst,'utf8'):'';
+const begins=[...existing.matchAll(new RegExp(BEGIN.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'))].map(m=>m.index);
+const ends=[...existing.matchAll(new RegExp(END.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'))].map(m=>m.index);
+if(begins.length>1 || ends.length>1) throw new Error('Duplicate ShipFrame managed markers in '+dst+'. Run '+hint+' or edit manually.');
+const b=begins[0]??-1, e=ends[0]??-1;
+if(b!==-1 && e!==-1 && e>b){ existing=`${existing.slice(0,b)}${block}${existing.slice(e+END.length)}`; console.log('  replaced managed block'); }
+else if(b===-1 && e===-1){ const sep=existing && !existing.endsWith('\n')?'\n\n':(existing?'\n':''); existing=`${existing}${sep}${block}\n`; console.log(existing.trim()===block?'  created AGENTS.md with workflow':'  appended workflow block'); }
+else throw new Error('Partial ShipFrame managed block in '+dst+'. Run '+hint+' or edit manually.');
+fs.writeFileSync(dst, existing);
+JS
+}
+# remove_managed_block <AGENTS.md> <label>
+remove_managed_block() {
+  local agents_file="$1" label="$2"; [ -f "$agents_file" ] || return 0
+  if [ "$YES" = true ]; then
+    node - "$agents_file" "$label" <<'JS'
+const fs=require('fs'); const [,,file,label]=process.argv; let s=fs.readFileSync(file,'utf8');
+const BEGIN='<!-- BEGIN shipframe (managed by install.sh — do not edit) -->'; const END='<!-- END shipframe -->'; const b=s.indexOf(BEGIN), e=s.indexOf(END);
+if(b!==-1&&e!==-1&&e>b){ s=(s.slice(0,b)+s.slice(e+END.length)).replace(/\n{3,}/g,'\n\n'); fs.writeFileSync(file,s.trim()?s.replace(/[ \t]+\n/g,'\n'):''); console.log('  removed '+label+' managed block'); }
+JS
+  else echo "  dry-run: would remove ShipFrame block from $agents_file"; fi
+}
 install_codex_workflow() {
   resolve_source_dir
   local workflow_src="$SOURCE_DIR/codex/dev-workflow.md" codex_home agents_file
@@ -872,20 +911,7 @@ install_codex_workflow() {
   [ -f "$workflow_src" ] || { echo "Error: no codex/dev-workflow.md in $SOURCE_DIR" >&2; exit 1; }
   mkdir -p "$codex_home"
   echo "Injecting workflow into $agents_file..."
-  node - "$workflow_src" "$agents_file" <<'JS'
-const fs=require('fs'); const [,,src,dst]=process.argv;
-const BEGIN='<!-- BEGIN shipframe (managed by install.sh — do not edit) -->'; const END='<!-- END shipframe -->';
-const content=fs.readFileSync(src,'utf8').trim(); const block=`${BEGIN}\n<!-- shipframe-block-version: 1 -->\n${content}\n${END}`;
-let existing=fs.existsSync(dst)?fs.readFileSync(dst,'utf8'):'';
-const begins=[...existing.matchAll(new RegExp(BEGIN.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'))].map(m=>m.index);
-const ends=[...existing.matchAll(new RegExp(END.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'))].map(m=>m.index);
-if(begins.length>1 || ends.length>1) throw new Error('Duplicate ShipFrame managed markers in '+dst+'. Run --repair --codex --yes or edit manually.');
-const b=begins[0]??-1, e=ends[0]??-1;
-if(b!==-1 && e!==-1 && e>b){ existing=`${existing.slice(0,b)}${block}${existing.slice(e+END.length)}`; console.log('  replaced managed block'); }
-else if(b===-1 && e===-1){ const sep=existing && !existing.endsWith('\n')?'\n\n':(existing?'\n':''); existing=`${existing}${sep}${block}\n`; console.log(existing.trim()===block?'  created AGENTS.md with workflow':'  appended workflow block'); }
-else throw new Error('Partial ShipFrame managed block in '+dst+'. Run --repair --codex --yes or edit manually.');
-fs.writeFileSync(dst, existing);
-JS
+  inject_managed_block "$workflow_src" "$agents_file" "--repair --codex --yes"
 }
 install_codex_agents() {
   resolve_source_dir
@@ -927,6 +953,73 @@ install_codex() {
   return 0
 }
 
+install_agents() {
+  resolve_source_dir
+  local workflow_src="$SOURCE_DIR/agents-md/shipframe-workflow.md" agents_file
+  [ -f "$workflow_src" ] || { echo "Error: no agents-md/shipframe-workflow.md in $SOURCE_DIR" >&2; exit 1; }
+  [ -d "$PROJECT_DIR" ] || { echo "Error: --project-dir does not exist: $PROJECT_DIR" >&2; exit 1; }
+  agents_file="$PROJECT_DIR/AGENTS.md"
+  link_skills "$HOME/.agents/skills" "install"
+  echo ""
+  echo "Injecting workflow into $agents_file..."
+  inject_managed_block "$workflow_src" "$agents_file" "--repair --agents --yes"
+  echo ""
+  echo "AGENTS.md-compatible install complete."
+  echo "  Skills   : $HOME/.agents/skills   (Agent Skills layout)"
+  echo "  Workflow : $agents_file (managed block — re-run install to update)"
+  echo "  Hosts    : Cursor, Gemini CLI, GitHub Copilot, Windsurf, Cline, Amp, Goose, Zed, ..."
+  echo "  Note     : some hosts need AGENTS.md enabled in their settings; see docs/agents.md."
+  write_manifest
+  local artifacts=() artifact
+  while IFS= read -r artifact; do artifacts+=("$artifact"); done < <(collect_skill_artifacts "$HOME/.agents/skills"; printf '%s\n' "$agents_file")
+  record_artifacts agents "${artifacts[@]}"
+  return 0
+}
+
+manifest_targets() {
+  [ -f "$MANIFEST_FILE" ] || return 0
+  node - "$MANIFEST_FILE" <<'JS' 2>/dev/null || true
+const fs=require('fs'); const m=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
+const seen=new Set(); for (const i of m.installs||[]) if (i.target && !seen.has(i.target)) { seen.add(i.target); console.log(i.target); }
+JS
+}
+
+manifest_agents_file() {
+  node - "$MANIFEST_FILE" <<'JS' 2>/dev/null || true
+const fs=require('fs'); const m=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
+const i=(m.installs||[]).find(x=>x.target==='agents'); const a=(i?.artifacts||[]).find(x=>x.path.endsWith('/AGENTS.md')); if (a) console.log(a.path);
+JS
+}
+
+run_upgrade() {
+  local targets=() t
+  while IFS= read -r t; do [ -n "$t" ] && targets+=("$t"); done < <(manifest_targets)
+  if [ "${#targets[@]}" -eq 0 ]; then
+    echo "No recorded ShipFrame installs in $MANIFEST_FILE."
+    echo "Install first, for example: shipframe install --claude (or --codex, --opencode, --agents)."
+    return 1
+  fi
+  resolve_source_dir
+  echo "Upgrading ShipFrame $(plugin_version) for: ${targets[*]}"
+  for t in "${targets[@]}"; do
+    echo ""
+    TARGET="$t"
+    case "$t" in
+      claude) if command_exists claude; then install_claude_code; claude plugin update shipframe 2>/dev/null || true; else echo "⚠ Skipping Claude Code: claude CLI not found."; fi ;;
+      openwork) install_openwork_skills ;;
+      opencode) install_opencode ;;
+      codex) install_codex ;;
+      agents)
+        local recorded; recorded="$(manifest_agents_file)"
+        [ -n "$recorded" ] && PROJECT_DIR="$(dirname "$recorded")"
+        install_agents ;;
+      *) echo "⚠ Skipping unknown recorded target: $t" ;;
+    esac
+  done
+  echo ""
+  echo "ShipFrame upgrade complete."
+}
+
 uninstall_symlinked_skills() {
   local dst="$1"
   resolve_source_dir
@@ -958,16 +1051,7 @@ for(const d of fs.readdirSync(srcRoot,{withFileTypes:true}).filter(x=>x.isDirect
 console.log(`  OpenWork copies: ${removed} eligible, ${skipped} preserved`);
 JS
 }
-remove_codex_block() {
-  local agents_file="$HOME/.codex/AGENTS.md"; [ -f "$agents_file" ] || return 0
-  if [ "$YES" = true ]; then
-    node - "$agents_file" <<'JS'
-const fs=require('fs'); const file=process.argv[2]; let s=fs.readFileSync(file,'utf8');
-const BEGIN='<!-- BEGIN shipframe (managed by install.sh — do not edit) -->'; const END='<!-- END shipframe -->'; const b=s.indexOf(BEGIN), e=s.indexOf(END);
-if(b!==-1&&e!==-1&&e>b){ s=(s.slice(0,b)+s.slice(e+END.length)).replace(/\n{3,}/g,'\n\n'); fs.writeFileSync(file,s.trim()?s.replace(/[ \t]+\n/g,'\n'):''); console.log('  removed Codex managed block'); }
-JS
-  else echo "  dry-run: would remove ShipFrame block from $agents_file"; fi
-}
+remove_codex_block() { remove_managed_block "$HOME/.codex/AGENTS.md" "Codex"; }
 remove_codex_agents() {
   local file
   for file in "$HOME"/.codex/agents/*.toml; do
@@ -1023,6 +1107,11 @@ run_uninstall() {
   case "$TARGET" in openwork) echo "Removing OpenWork shared skills..."; uninstall_openwork_skills ;; esac
   case "$TARGET" in opencode|all) echo "Removing OpenCode artifacts..."; uninstall_symlinked_skills "$HOME/.config/opencode/skills"; remove_opencode_agents; remove_opencode_router ;; esac
   case "$TARGET" in codex|all) echo "Removing Codex artifacts..."; uninstall_symlinked_skills "$HOME/.agents/skills"; uninstall_symlinked_skills "$HOME/.codex/skills"; remove_codex_block; remove_codex_agents ;; esac
+  case "$TARGET" in agents)
+    echo "Removing AGENTS.md-compatible artifacts..."
+    remove_managed_block "$PROJECT_DIR/AGENTS.md" "AGENTS.md"
+    if manifest_targets | grep -qx codex; then echo "  keep $HOME/.agents/skills links (still used by the Codex install)"; else uninstall_symlinked_skills "$HOME/.agents/skills"; fi ;;
+  esac
   if [ "$PURGE" = true ]; then
     if [ "$YES" = true ]; then rm -rf "$PLUGIN_CACHE" "$STATE_DIR"; echo "Purged $PLUGIN_CACHE and $STATE_DIR"; else echo "dry-run: would purge $PLUGIN_CACHE and $STATE_DIR"; fi
   fi
@@ -1038,6 +1127,7 @@ run_repair() {
       claude|all) echo "  would repair Claude Code settings and shared skills" ;;
     esac
     case "$TARGET" in openwork|all) echo "  would repair OpenWork shared skills" ;; esac
+    case "$TARGET" in agents) echo "  would repair ~/.agents/skills links and the AGENTS.md block in $PROJECT_DIR" ;; esac
     case "$TARGET" in
       opencode|all) echo "  would repair OpenCode skills, agents, and router" ;;
     esac
@@ -1049,6 +1139,7 @@ run_repair() {
   case "$TARGET" in claude|all) echo "Repairing Claude Code settings and shared skills..."; install_openwork_skills; remove_legacy_claude_hooks ;; esac
   case "$TARGET" in openwork) echo "Repairing OpenWork shared skills..."; install_openwork_skills ;; esac
   case "$TARGET" in opencode|all) echo "Repairing OpenCode skills/agents..."; link_skills "$HOME/.config/opencode/skills" repair; install_opencode_agents; install_opencode_router ;; esac
+  case "$TARGET" in agents) echo "Repairing AGENTS.md-compatible install..."; link_skills "$HOME/.agents/skills" repair; inject_managed_block "$SOURCE_DIR/agents-md/shipframe-workflow.md" "$PROJECT_DIR/AGENTS.md" "--repair --agents --yes" ;; esac
   case "$TARGET" in codex|all)
     echo "Repairing Codex skills/workflow..."; link_skills "$HOME/.agents/skills" repair; link_skills "$HOME/.codex/skills" repair; install_codex_workflow
     if [ "$CODEX_AGENTS" = true ]; then install_codex_agents
@@ -1146,12 +1237,15 @@ check_project_memory_suggestion() {
 }
 
 case "$ACTION" in
+  version) echo "shipframe $(plugin_version)"; exit 0 ;;
+  upgrade) run_upgrade; exit $? ;;
   doctor) run_doctor; exit $? ;;
   repair) run_repair; exit $? ;;
   uninstall) run_uninstall; exit $? ;;
   install)
     case "$TARGET" in
       openwork) install_openwork_skills ;;
+      agents) install_agents ;;
       claude|opencode|codex)
         case "$TARGET" in claude) needed=claude;; opencode) needed=opencode;; codex) needed=codex;; esac
         if ! command_exists "$needed"; then echo "Error: $needed CLI is required for --$TARGET. Install it or choose an available target." >&2; exit 1; fi
@@ -1163,7 +1257,7 @@ case "$ACTION" in
         if command_exists opencode; then echo ""; install_opencode; else echo "⚠ Skipping OpenCode: opencode CLI not found."; missing=$((missing+1)); fi
         if command_exists codex; then echo ""; install_codex; else echo "⚠ Skipping Codex: codex CLI not found."; missing=$((missing+1)); fi
         if [ "$missing" -gt 0 ]; then echo "Partial install: $missing requested target(s) were unavailable; install their CLI and rerun." >&2; exit 1; fi ;;
-      *) echo "Missing target. Use --claude, --openwork, --opencode, --codex, or --all." >&2; exit 2 ;;
+      *) echo "Missing target. Use --claude, --openwork, --opencode, --codex, --agents, or --all." >&2; exit 2 ;;
     esac
     install_pr_review
     check_engram_memory

@@ -1,0 +1,169 @@
+name: Release
+
+# Push a vX.Y.Z tag after `node scripts/release-version.cjs set X.Y.Z` and a
+# CHANGELOG "## vX.Y.Z" section are merged. This workflow verifies the version,
+# publishes the GitHub Release (+ npm when NPM_TOKEN is set), and opens bump PRs
+# on the Homebrew tap and the landing site (when SUITE_BUMP_TOKEN is set).
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to (re)release, e.g. v1.3.0
+        required: true
+
+permissions:
+  contents: write
+  id-token: write # npm provenance
+
+env:
+  TAG: ${{ github.event.inputs.tag || github.ref_name }}
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Manifests match the tag
+        run: node scripts/release-version.cjs check "$TAG"
+      - name: Contract checks
+        run: python3 scripts/check-contracts.py
+      - name: Install shellcheck
+        run: sudo apt-get update && sudo apt-get install -y shellcheck
+      - name: Installer tests
+        run: ./tests/test-install.sh
+      - name: npm CLI test
+        run: node tests/test-npm-cli.js
+      - name: Routing parity
+        run: node tests/test-routing-parity.js
+
+  github-release:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build release assets
+        run: |
+          version="${TAG#v}"
+          mkdir -p release
+          git archive --format=tar.gz --prefix="shipframe-${version}/" -o "release/shipframe-${version}.tar.gz" "$TAG"
+          npm pack --pack-destination release
+          (cd release && sha256sum ./* > SHA256SUMS)
+      - name: Extract release notes from CHANGELOG
+        run: |
+          awk -v tag="## $TAG" 'index($0, tag)==1 {found=1; next} found && /^## v/ {exit} found {print}' CHANGELOG.md > release/NOTES.md
+          test -s release/NOTES.md
+      - name: Create or update the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release/*.tar.gz release/*.tgz release/SHA256SUMS --clobber
+          else
+            gh release create "$TAG" release/*.tar.gz release/*.tgz release/SHA256SUMS \
+              --title "ShipFrame $TAG" --notes-file release/NOTES.md --verify-tag
+          fi
+
+  npm-publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: Publish to npm
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "::notice::NPM_TOKEN is not set; skipping npm publish."
+            exit 0
+          fi
+          version="${TAG#v}"
+          if npm view "shipframe@${version}" version >/dev/null 2>&1; then
+            echo "shipframe@${version} already published."
+            exit 0
+          fi
+          npm publish --provenance --access public
+
+  bump-tap:
+    needs: github-release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Open a formula bump PR on the Homebrew tap
+        env:
+          GH_TOKEN: ${{ secrets.SUITE_BUMP_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::notice::SUITE_BUMP_TOKEN is not set; skipping the tap bump PR."
+            exit 0
+          fi
+          version="${TAG#v}"
+          tarball_url="https://github.com/${GITHUB_REPOSITORY}/archive/refs/tags/${TAG}.tar.gz"
+          readme_url="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${TAG}/README.md"
+          tarball_sha="$(curl -fsSL "$tarball_url" | sha256sum | cut -d' ' -f1)"
+          readme_sha="$(curl -fsSL "$readme_url" | sha256sum | cut -d' ' -f1)"
+          gh repo clone "${GITHUB_REPOSITORY_OWNER}/homebrew-shipframe" tap -- --depth 1
+          cd tap
+          branch="bump/shipframe-${version}"
+          git switch -c "$branch"
+          python3 - "$TAG" "$tarball_sha" "$readme_sha" <<'PY'
+          import re, sys
+          tag, tarball_sha, readme_sha = sys.argv[1:]
+          path = "Formula/shipframe.rb"
+          s = open(path).read()
+          s = re.sub(r"(archive/refs/tags/)v[^\"]+(\.tar\.gz)", rf"\g<1>{tag}\2", s)
+          s = re.sub(r"(raw\.githubusercontent\.com/[^/]+/shipframe/)v[^/]+(/README\.md)", rf"\g<1>{tag}\2", s)
+          shas = re.findall(r'sha256 "([0-9a-f]{64})"', s)
+          assert len(shas) == 2, shas
+          s = s.replace(shas[0], tarball_sha, 1).replace(shas[1], readme_sha, 1)
+          open(path, "w").write(s)
+          PY
+          git -c user.name="shipframe-release" -c user.email="shipframe-release@users.noreply.github.com" \
+            commit -am "chore: update formula to ${TAG}"
+          git push -u origin "$branch"
+          gh pr create --title "chore: update formula to ${TAG}" \
+            --body "Automated bump from the ShipFrame release workflow for ${TAG}. CI audits and installs the formula from source." \
+            --base main --head "$branch"
+
+  bump-landing:
+    needs: github-release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Open a version bump PR on the landing site
+        env:
+          GH_TOKEN: ${{ secrets.SUITE_BUMP_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::notice::SUITE_BUMP_TOKEN is not set; skipping the landing bump PR."
+            exit 0
+          fi
+          version="${TAG#v}"
+          gh repo clone "${GITHUB_REPOSITORY_OWNER}/landing-shipframe" landing -- --depth 1
+          cd landing
+          branch="chore/report-version-${version}"
+          git switch -c "$branch"
+          sed -i -E "s/(version: ')[^']+(')/\1${version}\2/" src/app/core/site.config.ts
+          sed -i -E "s/(SITE\.version\)\.toBe\(')[^']+('\))/\1${version}\2/" src/app/core/*.spec.ts
+          sed -i -E "s/^(Current version: )v[0-9][^ ]*/\1${TAG}/; s/(\*\*Current version:\*\* )v[0-9][^ ]*/\1${TAG}/" public/llms.txt
+          git -c user.name="shipframe-release" -c user.email="shipframe-release@users.noreply.github.com" \
+            commit -am "chore: report stable version ${version}"
+          git push -u origin "$branch"
+          gh pr create --title "chore: report stable version ${version}" \
+            --body "Automated version bump for ShipFrame ${TAG}. Review the release prose in public/llms.txt and public/llm.txt before merging; merging to main deploys the site." \
+            --base main --head "$branch"
