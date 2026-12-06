@@ -88,7 +88,7 @@ can:
 
 cannot:
   - Modify source code files.
-  - Create ClickUp tasks or open Pull Requests.
+  - Create tracker tickets or open Pull Requests.
   - Invent answers — if a topic is not in the wiki, say so and suggest running wiki-forge.
 ```
 

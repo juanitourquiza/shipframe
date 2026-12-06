@@ -1,3 +1,4 @@
+<!-- ShipFrame ticket template. The first heading is the ticket title; everything below it is the body (GitHub/GitLab issue, Jira/Linear description, ClickUp description, or a local .shipframe/tasks/ file). -->
 # [FE/BE/DevOps] {Concrete technical description}
 
 > Replace the prefix with the corresponding area: `[FE]` for frontend, `[BE]` for backend, `[DevOps]` for infrastructure/CI.

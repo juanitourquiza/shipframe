@@ -1,7 +1,7 @@
 ---
 name: create-pr
 description: Create a Draft GitHub PR or GitLab MR from git diff, commits, CODEOWNERS, and the ShipFrame PR template.
-argument-hint: '[--base <branch>] [--ticket-id <id>] [--provider <auto|github|gitlab>] [--auto]'
+argument-hint: '[--base <branch>] [--ticket-id <id or URL>] [--tracker <github|gitlab|jira|linear|clickup|none>] [--provider <auto|github|gitlab>] [--auto]'
 allowed-tools: Bash AskUserQuestion mcp__github__create_pull_request mcp__github__list_branches
 effort: low
 ---
@@ -17,7 +17,8 @@ effort: low
 
 Parse `$ARGUMENTS` for:
 - `--base <branch>` — target branch for the PR/MR (skip inference if provided)
-- `--ticket-id <id>` — ClickUp or issue ID to reference (optional)
+- `--ticket-id <id>` — ticket ID, key, or URL from any tracker to reference (optional)
+- `--tracker <name>` — tracker that owns the ticket (optional; otherwise resolved as in `docs/trackers.md`: profile `tracker:` key, then the ticket shape, then the `origin` host)
 - `--provider <auto|github|gitlab>` — host provider to use; default is `auto`
 - `--auto` — skip all confirmation steps and create the PR/MR without asking
 
@@ -100,13 +101,13 @@ If the current branch equals `BASE_BRANCH`, stop:
 
 Derive the PR/MR title from the branch name:
 1. Strip the type prefix: `feat/`, `fix/`, `chore/`, `refactor/`, `docs/`, `hotfix/`
-2. Strip any ticket/sprint/module prefix (e.g. `CU-abc123-`, `M3-S12-`)
+2. Strip any ticket/sprint/module prefix (e.g. `142-`, `ABC-142-`, `CU-abc123-`, `M3-S12-`)
 3. Replace hyphens and underscores with spaces
 4. Title-case the result
 5. Prepend the type label in brackets: `[Feature]`, `[Fix]`, `[Refactor]`, `[Docs]`, `[Chore]`, `[Hotfix]`
-6. If a ticket ID is available (from `--ticket-id` or extracted from the branch name), append it: `(CU-abc123)`
+6. If a Jira, Linear, or ClickUp key is available (from `--ticket-id` or extracted from the branch name), append it so tracker integrations auto-link the PR: `(ABC-142)` / `(CU-abc123)`. GitHub/GitLab issue numbers go in the body instead (see Related Ticket).
 
-Example: `feat/CU-abc123-user-auth-flow` → `[Feature] User auth flow (CU-abc123)`
+Example: `feat/ABC-142-user-auth-flow` → `[Feature] User auth flow (ABC-142)`
 
 ---
 
@@ -146,9 +147,18 @@ Leave all others unchecked.
 
 ### Section: Related Ticket
 
-- If `--ticket-id` was provided, format it as a ClickUp URL: `https://app.clickup.com/t/<id>`
-- If a ticket ID was extracted from the branch name (e.g. `CU-abc123`), use the same format
-- If no ticket is available, write: `N/A`
+Use `--ticket-id`, or a ticket key extracted from the branch name (`142-`, `ABC-142-`, `CU-abc123-`). Format it for the resolved tracker:
+
+| Tracker | Related Ticket line |
+|---|---|
+| GitHub | `Closes #<n>` (or `Closes owner/repo#<n>` for another repo) — closes the issue on merge |
+| GitLab | `Closes #<n>` (or `Closes group/project#<n>`) — closes the issue on merge |
+| Jira | `<KEY>` plus `https://<site>.atlassian.net/browse/<KEY>` when the site is known (the key in the title/branch drives Jira smart links) |
+| Linear | `Fixes <KEY>` plus the issue URL when known (closes it on merge) |
+| ClickUp | `https://app.clickup.com/t/<id>` (strip a `CU-` prefix from the ID) |
+| URL only / unknown | the URL as given |
+
+Use `Refs` instead of `Closes`/`Fixes` when the PR only partially addresses the ticket (e.g. one subtask of several). If no ticket is available, write: `N/A`
 
 ---
 

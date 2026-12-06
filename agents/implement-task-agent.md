@@ -16,6 +16,7 @@ tools:
   - Bash
   - AskUserQuestion
   - mcp__clickup__clickup_get_task
+  - mcp__github__issue_read
   - mcp__github__create_pull_request
   - TaskCreate
   - TaskUpdate
@@ -66,7 +67,7 @@ Every invocation from the orchestrator includes:
 
 ```yaml
 1_task_immersion: |
-  Read the specific subtask (ClickUp ticket or local task) and all technical notes.
+  Read the specific subtask (tracker ticket from GitHub, GitLab, Jira, Linear, or ClickUp, or a local task) and all technical notes.
   Run wiki-query skill with the task topic to retrieve documented architecture, patterns,
   and decisions about the affected component before opening any source file.
   Read related files to understand existing architecture and patterns.

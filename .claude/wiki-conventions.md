@@ -7,7 +7,7 @@ Language: English.
 - `architecture` — system-level structure and decisions.
 - `modules` — individual skills, agents, installers, and templates.
 - `flows` — workflow routing and lifecycle behavior.
-- `integrations` — external tools such as GitHub, ClickUp, Codex, Claude Code, and OpenCode.
+- `integrations` — external tools such as GitHub, task trackers (GitLab, Jira, Linear, ClickUp), Codex, Claude Code, and OpenCode.
 - `configuration` — installation, metadata, and project profile settings.
 
 ## Tag vocabulary

@@ -165,22 +165,24 @@ There are some "rules" to follow if you want to contribute to this project.
 
 To start contributing you will need to create a branch from your development branch following these steps:
 
-1. Identify the ticket of your task in [ClickUp](https://app.clickup.com/31625254/home).
+<!-- Use the project's tracker (from `tracker:` in .shipframe/profile.md or AGENTS.md, or the origin host). Default to GitHub Issues; omit tracker-specific lines if none is used. -->
 
-2. Once you identify the ticket, note its ID (found in the URL or in the left corner of the modal).
+1. Identify the ticket of your task in <tracker name and link, e.g. [GitHub Issues](https://github.com/<owner>/<repo>/issues)>.
 
-3. Our branch naming convention is based on [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/#summary) followed by the ClickUp task ID:
+2. Note its ID or key (e.g. `#142` on GitHub/GitLab, `ABC-142` on Jira/Linear, `CU-86aydqtf5` on ClickUp).
+
+3. Our branch naming convention is based on [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/#summary) followed by the ticket ID:
 
 -   **fix**: patches a bug (correlates with PATCH in Semantic Versioning).
 -   **feat**: introduces a new feature (correlates with MINOR in Semantic Versioning).
 -   **hotfix**: patches a bug live in PRODUCTION (promote to production ASAP).
 
-Branch name format: `feat/CU-[ClickUp task ID]-[optional-detail]`
-Examples: `feat/CU-86aydqtf5-Login` or `feat/CU-86aydqtf6`
+Branch name format: `feat/<ticket-id>-[optional-detail]`
+Examples: `feat/142-login` or `feat/ABC-142-login`
 
 #### Descriptive Commits
 
-Make commits referencing the ClickUp ID: `feat/CU-[ID] Task title`
+Reference the ticket in commits, e.g. `feat(auth): add login form (#142)` or `feat(auth): add login form (ABC-142)`.
 
 #### Create a PR
 

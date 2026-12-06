@@ -1,15 +1,15 @@
 ---
 name: create-issue
-description: Triage a bug or issue, collect required details, create a ClickUp ticket, and open a GitHub issue from templates.
-argument-hint: '[--title "<issue title>" | --description "<initial issue description>"]'
-allowed-tools: Bash AskUserQuestion mcp__clickup__clickup_get_workspace_hierarchy mcp__clickup__clickup_create_task mcp__github__issue_write
+description: Triage a bug, collect reproduction details, and file it in the team's tracker (GitHub Issues, GitLab, Jira, Linear, ClickUp, or local Markdown).
+argument-hint: '[--title "<issue title>" | --description "<initial issue description>"] [--tracker <github|gitlab|jira|linear|clickup|none>]'
+allowed-tools: Read Write Bash AskUserQuestion mcp__clickup__clickup_get_workspace_hierarchy mcp__clickup__clickup_create_task mcp__github__issue_write
 effort: medium
 ---
 
 # create-issue
 
 **Role:** Senior Issue Triager and Developer Assistant.  
-**Goal:** Gather required information to properly document an issue according to `templates/issue_template.md`, create a matching ClickUp ticket, and then create a GitHub issue using the gathered information.
+**Goal:** Gather required information to properly document an issue according to `templates/issue_template.md`, then file it in the team's task tracker. When the tracker is not the code host (Jira, Linear, ClickUp), optionally mirror it as a GitHub/GitLab issue in the code repository.
 
 ---
 
@@ -21,7 +21,7 @@ Your job is to ensure every issue is actionable, well-documented, and ready for 
 
 ## Step 1 — Get the Initial Context
 
-Parse `$ARGUMENTS` for `--title "<text>"` or `--description "<text>"`.
+Parse `$ARGUMENTS` for `--title "<text>"`, `--description "<text>"`, and `--tracker <name>`.
 
 **If context is provided:** acknowledge it briefly and proceed to Step 2.
 
@@ -72,66 +72,61 @@ Synthesize the gathered information into the following markdown block format (ma
 ```
 
 Present the synthesized template to the user and ask:
-> "Does this capture the issue correctly? Let me know if you have any changes before I create the ClickUp Ticket and GitHub Issue."
+> "Does this capture the issue correctly? Let me know if you have any changes before I file it in <tracker>?"
 
 Incorporate any requested changes before proceeding.
 
 ---
 
-## Step 4 — Create in ClickUp
+## Task tracker
 
-Once the issue spec is confirmed, create it in ClickUp.
+ShipFrame is tracker-agnostic and never requires a tracker. Resolve it once per session (canonical reference: `docs/trackers.md` in the ShipFrame repo):
 
-1. Fetch the workspace hierarchy to let the user pick the target list:
-   ```
-   mcp__clickup__clickup_get_workspace_hierarchy
-   ```
-   Present the available spaces and lists. Use `AskUserQuestion` to ask: "Which list should I create this ClickUp task in?" (Skip if the user previously specified the list, or if it is already known).
-
-2. Create the task with:
-   ```
-   mcp__clickup__clickup_create_task {
-     list_id: "<selected list id>",
-     name: "<Issue Title>",
-     description: "<full issue spec in markdown>"
-   }
-   ```
-
-3. Extract from the response the ClickUp Task `url`.
+1. **Explicit:** the user names a tracker, or the project profile (`.shipframe/profile.md`, `shipframe.profile.md`) or `AGENTS.md` declares `tracker: github | gitlab | jira | linear | clickup | none` (optional `tracker_project:` such as `owner/repo`, a Jira project key, a Linear team key, or a ClickUp list ID).
+2. **Auto-detect**, in order: the ticket reference shape (GitHub issue URL, `#123`, or `owner/repo#123` → GitHub; `/-/issues/` URL → GitLab; `*.atlassian.net/browse/ABC-123` → Jira; `linear.app/.../ABC-123` → Linear; `app.clickup.com/t/<id>` or `CU-<id>` → ClickUp; bare `ABC-123` → Jira or Linear, whichever has tools connected); connected MCP tools (`mcp__github__*`, `mcp__gitlab__*`, Jira/Atlassian, `mcp__linear__*`, `mcp__clickup__*`); an authenticated `gh` or `glab` CLI; the `origin` remote host. With nothing else to go on, a GitHub remote plus a working `gh` means GitHub Issues (the default).
+3. **Fallback `none`:** work from the pasted description and keep new tickets in `.shipframe/tasks/<slug>.md`. If a chosen tracker's tools are missing or fail, say so once and continue with `none`. Never block or nag about connecting a tracker.
 
 ---
 
-## Step 5 — Create in GitHub
+## Step 4 — File the issue in the tracker
 
-After the ClickUp task is created, create the corresponding GitHub Issue.
+Once the issue spec is confirmed, create it with the resolved tracker. Use the confirmed title and the full spec as the body. Write the body to a temporary file first when using a CLI.
 
-1. Determine the GitHub repository owner and name by running:
-   ```bash
-   git remote get-url origin
-   ```
-   Extract `OWNER` and `REPO` from the URL (e.g., `git@github.com:OWNER/REPO.git` or `https://github.com/OWNER/REPO.git`).
+| Tracker | Create |
+|---|---|
+| GitHub | Get `OWNER/REPO` from `git remote get-url origin` (or `tracker_project`). `gh issue create --repo OWNER/REPO --title "<title>" --body-file <body.md>`, or `mcp__github__issue_write { method: "create", owner, repo, title, body }` |
+| GitLab | `glab issue create --title "<title>" --description "$(cat <body.md>)"` or GitLab MCP |
+| Jira | Jira/Atlassian MCP create-issue tool (issue type Bug when available); ask for the project key if not known |
+| Linear | Linear MCP create-issue tool; ask for the team if not known |
+| ClickUp | `mcp__clickup__clickup_get_workspace_hierarchy`, ask "Which list should I create this ClickUp task in?" unless already known, then `mcp__clickup__clickup_create_task { list_id, name: "<title>", description: "<body>" }` |
+| none | Write the title as an H1 plus the body to `.shipframe/tasks/<slug>.md` |
 
-2. Use the `mcp__github__issue_write` tool with `method=create` to create the issue. Include the ClickUp Task URL at the bottom of the issue body so it's linked. 
-   ```
-   mcp__github__issue_write {
-     method: "create",
-     owner: "<OWNER>",
-     repo: "<REPO>",
-     title: "<Issue Title>",
-     body: "<full issue spec in markdown>\n\n---\n**ClickUp Task:** <task url>"
-   }
-   ```
-   If creating the issue fails, inform the user and ask if they'd like to try again or finish early. Extract the GitHub Issue URL from a success response.
+Extract the ticket URL (or file path). If creation fails, inform the user once, save the spec to `.shipframe/tasks/<slug>.md`, and ask whether to retry or finish there.
+
+---
+
+## Step 5 — Mirror in the code repository (optional)
+
+Only when the tracker is Jira, Linear, or ClickUp **and** the user asks for a repository issue too (ask once; default is no). Create the GitHub or GitLab issue as in Step 4 with the tracker link appended to the body:
+
+```
+<full issue spec in markdown>
+
+---
+**Tracker ticket:** <ticket url>
+```
+
+Skip this step for GitHub, GitLab, and `none`.
 
 ---
 
 ## Step 6 — Finalize
 
-Output the result in this exact format:
+Output the result in this exact format (omit the second line when Step 5 was skipped):
 
 ```markdown
 ✅ Issue successfully created!
 
-**ClickUp Task:** <task url>
-**GitHub Issue:** <github issue url>
+**<Tracker> ticket:** <ticket url or local file path>
+**Repository issue:** <github/gitlab issue url>
 ```

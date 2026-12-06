@@ -85,4 +85,5 @@ git checkout -b {task-id-or-type}-{slug}
 - Do **not** declare deploy/release complete without `deploy-evidence`.
 - Open PRs/MRs as **Draft** unless the user explicitly asks otherwise.
 - Keep project-specific behavior in profiles or packs, not in generic core skills.
+- Task trackers are optional. Resolve the tracker from `tracker:` in the project profile or `AGENTS.md`, then the ticket ID/URL shape, connected tools, and `gh`/`glab`; default to GitHub Issues and fall back to the pasted description plus `.shipframe/tasks/<slug>.md`. Never block on tracker setup.
 - Keep README and related repo documentation current whenever a change affects installer behavior, public commands, workflow routing, skill behavior, release process, or project conventions.
