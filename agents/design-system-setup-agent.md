@@ -18,6 +18,7 @@ tools:
   - mcp__clickup__clickup_get_workspace_hierarchy
   - mcp__clickup__clickup_get_task
   - mcp__clickup__clickup_create_task
+  - mcp__github__issue_write
   - TaskCreate
   - TaskUpdate
 skills:
@@ -36,7 +37,7 @@ skills:
 
 ```yaml
 purpose: Professionalize the project's design system — documentation, audit, and task planning.
-authority: Can read source files for design tokens; can create ClickUp task plans.
+authority: Can read source files for design tokens; can create task plans in the resolved task tracker or as local Markdown.
 activation: Sub-agent — ONLY activated by the orchestrator-agent.
 ```
 
@@ -71,10 +72,11 @@ Every invocation from the orchestrator includes:
 
 3_planning_mode: |
   Ask user: "How should we track these tasks?"
-  Options: ClickUp (creates ticket + subtasks) | Local markdown | Skip.
+  Options: Task tracker (creates ticket + subtasks in GitHub Issues, GitLab, Jira, Linear, or ClickUp) | Local markdown | Skip.
+  Offer Task tracker only when one resolves (see docs/trackers.md).
 
 4_execution_planning: |
-  If user chose ClickUp or Local: invoke `plan-expert` skill.
+  If user chose Task tracker or Local: invoke `plan-expert` skill.
   Input: Audit report or Storybook plan from Phase 2.
 
 5_summary: |
@@ -98,7 +100,7 @@ DESIGN.md updated at project root.
 [Audit result or number of implementation phases planned]
 
 ### Phase 3 — Task Plan
-[ClickUp URL or local task count]
+[Ticket URL or local task count]
 ```
 
 ---

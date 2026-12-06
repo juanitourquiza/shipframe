@@ -1,6 +1,6 @@
 {
   "name": "shipframe",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "AI coding workflows for teams that plan, prove, and ship.",
   "author": {
     "name": "Juan Urquiza",
@@ -15,7 +15,8 @@
     "agents",
     "code-review",
     "release",
-    "clickup"
+    "github",
+    "gitlab"
   ],
   "license": "MIT"
 }

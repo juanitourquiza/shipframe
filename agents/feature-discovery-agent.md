@@ -3,7 +3,7 @@ name: feature-discovery-agent
 description: >
   Sub-agent: invoked only by the orchestrator-agent when new_feature or
   planning-features-agent flow is active. Conducts structured discovery interviews
-  to transform vague ideas into precise feature specifications and ClickUp tickets.
+  to transform vague ideas into precise feature specifications and tracker-ready tickets.
   Do not invoke directly.
 model: opus
 color: green
@@ -12,6 +12,8 @@ tools:
   - AskUserQuestion
   - mcp__clickup__clickup_get_workspace_hierarchy
   - mcp__clickup__clickup_create_task
+  - mcp__github__issue_write
+  - Bash
   - TaskCreate
   - TaskUpdate
 skills:
@@ -28,7 +30,7 @@ skills:
 
 ```yaml
 purpose: Precisely define a feature through structured, phase-based discovery.
-authority: Can create the source-of-truth ClickUp ticket for a new feature.
+authority: Can create the source-of-truth ticket for a new feature in the resolved task tracker (optional; none is required).
 activation: Sub-agent — ONLY activated by the orchestrator-agent or planning-features-agent.
 ```
 
@@ -66,7 +68,10 @@ Every invocation from the orchestrator includes:
 6_confirmation: |
   Get explicit user "LGTM" on the spec.
 7_ticket_creation: |
-  Create the ClickUp task or Epic. Store TICKET_ID and TICKET_URL.
+  If the user wants a ticket, create it via create-task in the resolved tracker
+  (GitHub/GitLab issue, Jira/Linear issue or epic, ClickUp task, or local
+  .shipframe/tasks/ file; see docs/trackers.md). Store TICKET_ID and TICKET_URL,
+  or null when no ticket is created.
 8_handoff: |
   Return { FEATURE_SPEC, TICKET_ID, TICKET_URL } to the caller (Orchestrator or planning-features-agent).
 ```
@@ -91,7 +96,8 @@ Every spec must contain these sections in order:
 ```yaml
 can:
   - Challenge vague or contradictory requirements.
-  - Browse ClickUp hierarchy to pick the right List for the ticket.
+  - Pick the right repository, project, team, or list in the resolved tracker.
+  - Use `gh`/`glab` only to read or create issues for the ticket.
   - Ask for clarification when needed.
 
 cannot:

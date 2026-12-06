@@ -19,7 +19,8 @@ ShipFrame is an AI coding workflow toolkit for teams that plan, prove, and ship 
 - `codex/dev-workflow.md` — Codex routing workflow inlined into `~/.codex/AGENTS.md` by the installer.
 - `hooks/prompt-router-core.cjs` — shared advisory bypass/suggest/route prompt classifier.
 - `opencode/` — OpenCode v2 plugin adapter for ephemeral prompt-routing context.
-- `templates/` — PR, issue, ClickUp, and wiki templates.
+- `templates/` — PR, issue, tracker-neutral task (`templates/tasks/`), and wiki templates.
+- `docs/trackers.md` — canonical task-tracker resolution (GitHub Issues default; GitLab, Jira, Linear, ClickUp, none). Skills that touch tickets carry a compact copy; keep them in sync.
 - `project-packs/` — optional project profile starters; do not hardcode these rules into generic core skills.
 - `wiki/` and `WIKI.md` — local knowledge wiki.
 

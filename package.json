@@ -1,0 +1,59 @@
+{
+  "name": "shipframe",
+  "version": "1.3.0",
+  "description": "AI coding workflows for teams that plan, prove, and ship — skills and agents for Claude Code, Codex CLI, OpenCode, and AGENTS.md agents.",
+  "keywords": [
+    "ai",
+    "agents",
+    "agent-skills",
+    "claude-code",
+    "codex",
+    "opencode",
+    "cursor",
+    "gemini-cli",
+    "copilot",
+    "agents-md",
+    "code-review",
+    "workflow"
+  ],
+  "homepage": "https://shipframe.hackeruna.com/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/juanitourquiza/shipframe.git"
+  },
+  "bugs": "https://github.com/juanitourquiza/shipframe/issues",
+  "license": "MIT",
+  "author": "Juan Urquiza (https://github.com/juanitourquiza)",
+  "bin": {
+    "shipframe": "bin/shipframe.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "os": [
+    "darwin",
+    "linux"
+  ],
+  "files": [
+    "bin/",
+    "install.sh",
+    "agents/",
+    "agents-md/",
+    "codex/",
+    "hooks/",
+    "opencode/",
+    "project-packs/",
+    "scripts/",
+    "!scripts/__pycache__/",
+    "skills/",
+    "templates/",
+    ".claude-plugin/",
+    ".mcp.json",
+    "routing.json",
+    "CHANGELOG.md",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "scripts": {
+    "test": "./tests/test-install.sh && node tests/test-npm-cli.js"
+  }
+}

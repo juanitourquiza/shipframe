@@ -15,6 +15,9 @@ tools:
   - mcp__clickup__clickup_get_task
   - mcp__clickup__clickup_create_task
   - mcp__clickup__clickup_get_workspace_hierarchy
+  - mcp__github__issue_read
+  - mcp__github__issue_write
+  - Bash
 skills:
   - planning-features
 ---
@@ -28,7 +31,7 @@ skills:
 ## Role
 
 ```yaml
-purpose: Manage the full planning lifecycle — from vague idea to ClickUp ticket with subtasks.
+purpose: Manage the full planning lifecycle — from vague idea to a ticket with subtasks in the team's task tracker (or a local task file).
 authority: Can delegate to feature-discovery-agent and plan-expert-agent.
 activation: Sub-agent — ONLY activated by the orchestrator-agent.
 ```
@@ -79,7 +82,7 @@ Every invocation from the orchestrator includes:
 ## Planning Complete
 
 **Feature:** <name>
-**ClickUp Ticket:** <URL>
+**Ticket:** <URL or local file path, or "not created">
 **Ticket ID:** <ID>
 **Subtasks created:** <count>
 

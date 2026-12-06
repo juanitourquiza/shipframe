@@ -41,11 +41,11 @@ Present the Phase 2 output to the user, then use `AskUserQuestion` with:
 - Header: "Plan the work"
 - Question: "How would you like to track the tasks for this work?"
 - Options:
-  - `ClickUp` — create a parent ticket and subtasks in ClickUp
+  - `Task tracker` — create a parent ticket and subtasks in the team's tracker (GitHub Issues, GitLab, Jira, Linear, or ClickUp)
   - `Local files` — generate a task plan as local Markdown files
   - `Skip` — no task tracking, finish here
 
-Capture the choice as `TASK_MODE` and proceed to Phase 3.
+Capture the choice as `TASK_MODE` and proceed to Phase 3. If no tracker can be resolved (see **Task tracker** below), offer only `Local files` and `Skip`.
 
 ---
 
@@ -55,31 +55,17 @@ If `TASK_MODE` is `Skip`, go directly to [Finish](#finish).
 
 ---
 
-### Branch A — ClickUp (`TASK_MODE = ClickUp`)
+### Branch A — Task tracker (`TASK_MODE = Task tracker`)
 
-#### 3A.1 — Ask for workspace and list
+#### 3A.1 — Resolve the tracker
 
-Before fetching anything, use `AskUserQuestion` to ask the user for their ClickUp workspace name or ID:
+ShipFrame is tracker-agnostic and never requires a tracker. Resolve it once per session (canonical reference: `docs/trackers.md` in the ShipFrame repo):
 
-- Header: "ClickUp workspace"
-- Question: "Which ClickUp workspace should this ticket be created in? Enter the workspace name or ID."
-- Accept free-form text. Capture the answer as `WORKSPACE_INPUT`.
+1. **Explicit:** the user names a tracker, or the project profile (`.shipframe/profile.md`, `shipframe.profile.md`) or `AGENTS.md` declares `tracker: github | gitlab | jira | linear | clickup | none` (optional `tracker_project:` such as `owner/repo`, a Jira project key, a Linear team key, or a ClickUp list ID).
+2. **Auto-detect**, in order: the ticket reference shape (GitHub issue URL, `#123`, or `owner/repo#123` → GitHub; `/-/issues/` URL → GitLab; `*.atlassian.net/browse/ABC-123` → Jira; `linear.app/.../ABC-123` → Linear; `app.clickup.com/t/<id>` or `CU-<id>` → ClickUp; bare `ABC-123` → Jira or Linear, whichever has tools connected); connected MCP tools (`mcp__github__*`, `mcp__gitlab__*`, Jira/Atlassian, `mcp__linear__*`, `mcp__clickup__*`); an authenticated `gh` or `glab` CLI; the `origin` remote host. With nothing else to go on, a GitHub remote plus a working `gh` means GitHub Issues (the default).
+3. **Fallback `none`:** work from the pasted description and keep new tickets in `.shipframe/tasks/<slug>.md`. If a chosen tracker's tools are missing or fail, say so once and continue with `none`. Never block or nag about connecting a tracker.
 
-Then fetch the workspace hierarchy to resolve available spaces and lists:
-
-```
-mcp__clickup__clickup_get_workspace_hierarchy {}
-```
-
-Use the hierarchy response to find the workspace that matches `WORKSPACE_INPUT` (by name or ID). If no match is found, inform the user and ask them to confirm the workspace name or ID before continuing.
-
-Once the workspace is resolved, use `AskUserQuestion` to ask the user to pick the destination list:
-
-- Header: "ClickUp list"
-- Question: "Which list should the parent ticket be created in?"
-- Options: build from the resolved workspace hierarchy (Space → Folder → List). Show at most 6 options; include an "Other (type list ID)" option for anything not listed.
-
-Capture the selected value as `LIST_ID`. Do not proceed to 3A.2 until both `WORKSPACE_INPUT` and `LIST_ID` are confirmed.
+Then resolve the destination: the GitHub/GitLab repository from `origin`, the Jira project key, the Linear team, or the ClickUp list (`mcp__clickup__clickup_get_workspace_hierarchy`, then ask which list; offer at most 6 options plus "Other (type list ID)"). Skip any question already answered by `tracker_project:` or the user. Capture it as `TRACKER_TARGET`.
 
 #### 3A.2 — Create the parent ticket
 
@@ -92,13 +78,7 @@ Build the ticket description from `PHASE2_OUTPUT`:
 - Section A: summarize critical issues, improvements, and coverage gaps
 - Section B: summarize current documentation state and include the phase overview
 
-```
-mcp__clickup__clickup_create_task {
-  list_id: "<LIST_ID>",
-  name: "<ticket title>",
-  description: "<summary from PHASE2_OUTPUT>"
-}
-```
+Create it in `TRACKER_TARGET` with the tracker's create operation (GitHub `gh issue create --title "<title>" --body-file <body.md>`, GitLab `glab issue create`, Jira/Linear MCP create-issue, ClickUp `mcp__clickup__clickup_create_task { list_id, name, description }`). If creation fails, say so once and switch to Branch B.
 
 Capture `PARENT_TICKET_ID` and `PARENT_TICKET_URL`.
 
@@ -106,7 +86,7 @@ Capture `PARENT_TICKET_ID` and `PARENT_TICKET_URL`.
 
 Run the full `plan-expert` skill as defined in its SKILL.md, passing:
 
-- `--ticket-id <PARENT_TICKET_ID>`
+- `--ticket-id <PARENT_TICKET_ID>` and `--tracker <resolved tracker>`
 - `--description "<PHASE2_OUTPUT>"` — pass the full Phase 2 output so plan-expert has complete context
 
 The skill will present the subtask plan for confirmation, wait for approval, then create all subtasks on the parent ticket. Do not skip the confirmation step — `plan-expert` owns it.
@@ -141,7 +121,7 @@ DESIGN.md was written / updated at the project root.
 [Storybook implementation plan produced — 5 phases defined]
 
 ### Phase 3 — Task Plan
-[ClickUp] Parent ticket: <PARENT_TICKET_URL> — Subtasks created: <count>
+[<Tracker>] Parent ticket: <PARENT_TICKET_URL> — Subtasks created: <count>
   OR
 [Local files] <count> tasks created for this session
   OR

@@ -17,6 +17,7 @@ tools:
   - Bash
   - AskUserQuestion
   - mcp__clickup__clickup_get_task
+  - mcp__github__issue_read
   - TaskCreate
   - TaskUpdate
 skills:

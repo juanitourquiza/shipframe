@@ -17,9 +17,9 @@ Run the full `feature-discovery` skill as defined in its SKILL.md:
 - Collect the initial feature description (from the user's message or by asking)
 - Complete all three questioning phases
 - Present the final spec and get user confirmation
-- Ask the user if they want to create a ClickUp ticket
+- Ask the user if they want to create a ticket in the team's task tracker (GitHub Issues by default; GitLab, Jira, Linear, ClickUp, or a local `.shipframe/tasks/` file — resolved as in `docs/trackers.md`). No tracker is required.
 
-**If the user agrees to create a ClickUp ticket:**
+**If the user agrees to create a ticket:**
 - The `feature-discovery` skill will delegate to `create-task` to handle template selection, filling, and creation
 - After `create-task` completes, capture `TICKET_ID` and `TICKET_URL` from its output
 
@@ -33,7 +33,7 @@ Run the full `feature-discovery` skill as defined in its SKILL.md:
 
 Run the full `plan-expert` skill as defined in its SKILL.md:
 
-**If `TICKET_ID` is available:** execute with `--ticket-id <TICKET_ID>`
+**If `TICKET_ID` is available:** execute with `--ticket-id <TICKET_ID>` (and `--tracker <tracker>` when known)
 
 **If `TICKET_ID` is null:** execute with `--description "<FEATURE_SPEC>"` — pass the entire confirmed feature spec markdown, not a summary.
 
@@ -47,7 +47,7 @@ Once `plan-expert` has completed and all subtasks have been created, output this
 ## Planning Complete
 
 **Feature:** <feature name>
-**ClickUp Ticket:** <TICKET_URL if available, otherwise "not created">
+**Ticket:** <TICKET_URL (tracker) if available, otherwise "not created">
 **Ticket ID:** <TICKET_ID if available, otherwise "n/a">
 **Subtasks created:** <count>
 

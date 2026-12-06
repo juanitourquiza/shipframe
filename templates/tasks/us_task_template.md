@@ -1,3 +1,4 @@
+<!-- ShipFrame ticket template. The first heading is the ticket title; everything below it is the body (GitHub/GitLab issue, Jira/Linear description, ClickUp description, or a local .shipframe/tasks/ file). -->
 # [US] {Brief description of the feature}
 
 ## User Story
@@ -43,7 +44,7 @@ so that **{goal or benefit the user will get}**.
 
 ## Dependencies
 
-{IDs of blocking tasks (e.g. CU-abc123) or external APIs involved. If none, write "None".}
+{IDs of blocking tasks (e.g. #142, ABC-142, or a ticket URL) or external APIs involved. If none, write "None".}
 
 ---
 

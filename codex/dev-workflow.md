@@ -43,7 +43,6 @@ If missing, run `wiki-init` before anything else. If present, read `WIKI.md` bef
 | `new_feature` | New product feature or unclear scope | `project-memory-refresh` → `feature-discovery` → `plan-expert` |
 | `quick_task` | Well-defined code task; QA only for non-trivial changes | `project-memory-refresh` → `plan-expert` → `quality-assurance-agent` or `tdd` (non-trivial code only) → `implement-task` → `code-review` → `create-pr` |
 | `implementation` | Confirmed plan exists; QA only for non-trivial code changes | `project-memory-refresh` → `quality-assurance-agent` or `tdd` (non-trivial code only) → `implement-task` → `code-review` → `create-pr` |
-
 | `refactor` | Improve structure, no behavior change | `project-memory-refresh` → `codebase-design` → `plan-expert` → `quality-assurance-agent` or `tdd` (non-trivial code only) → `implement-task` → `code-review` → `create-pr` |
 | `bug` | Broken behavior, regression, failing test, or performance issue | `project-memory-refresh` → `bug-diagnosis` → `quality-assurance-agent` or `tdd` (non-trivial code only) → `implement-task` → `code-review` → `create-pr` |
 | `release` | Merge, deploy, publish, version, or smoke request | `project-profile` → `project-release` → `deploy-evidence` |
@@ -85,4 +84,5 @@ git checkout -b {task-id-or-type}-{slug}
 - Do **not** declare deploy/release complete without `deploy-evidence`.
 - Open PRs/MRs as **Draft** unless the user explicitly asks otherwise.
 - Keep project-specific behavior in profiles or packs, not in generic core skills.
+- Task trackers are optional. Resolve the tracker from `tracker:` in the project profile or `AGENTS.md`, then the ticket ID/URL shape, connected tools, and `gh`/`glab`; default to GitHub Issues and fall back to the pasted description plus `.shipframe/tasks/<slug>.md`. Never block on tracker setup.
 - Keep README and related repo documentation current whenever a change affects installer behavior, public commands, workflow routing, skill behavior, release process, or project conventions.
