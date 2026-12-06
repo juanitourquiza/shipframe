@@ -29,8 +29,13 @@ Search the project root and subdirectories for the following files and patterns.
 
 **Frameworks**
 - In `package.json` dependencies/devDependencies: look for `next`, `react`, `vite`, `@angular/core`, `vue`, `svelte`, `express`, `fastify`, `hono`, `remix`, `astro`, `nuxt`, `gatsby`
+- In `package.json`: also `@sveltejs/kit` (SvelteKit), `@nestjs/core` (NestJS)
 - In `composer.json` dependencies: look for `laravel/framework` and other declared PHP frameworks.
-- In Python files: look for `django`, `flask`, `fastapi`, `sqlalchemy`
+- In Python files: look for `django`, `flask`, `fastapi`, `sqlalchemy`; `manage.py` → Django
+- In `Gemfile`/`Gemfile.lock`: look for `rails`
+- In `pom.xml`/`build.gradle*`: look for `spring-boot` (starter parent, BOM, or `org.springframework.boot` plugin)
+- In `*.csproj`: SDK `Microsoft.NET.Sdk.Web` → ASP.NET Core
+- In `pubspec.yaml`: `flutter` SDK dependency → Flutter
 - In `Cargo.toml`: look for `axum`, `actix-web`, `rocket`
 - In `go.mod`: look for `gin`, `echo`, `fiber`
 
@@ -79,6 +84,14 @@ Search the project root and subdirectories for the following files and patterns.
 - `poetry.lock`, `uv.lock`, `Pipfile.lock` → Python dependency manager/lock
 - `composer.lock` → Composer exact PHP package versions
 - `Cargo.lock` → Cargo exact Rust dependency versions
+
+**Optional technology packs** (suggest only packs whose markers are present; packs live in `project-packs/<name>/`)
+- `@angular/core` → `angular`; `next` → `nextjs`; `react` + `vite` → `react-vite`; `vue`/`nuxt` → `vue-nuxt`; `@sveltejs/kit` → `svelte-kit`; `@nestjs/core` → `nestjs`
+- `package.json` → `javascript`; `tsconfig.json` → `typescript`; Node.js runtime markers → `nodejs`
+- Python manifests → `python`; `fastapi` → `fastapi`; `manage.py` or `django` dependency → `django`
+- `composer.json` → `php`; `laravel/framework` → `laravel`; `Gemfile` with `rails` → `rails`
+- `pom.xml`/`build.gradle`/`build.gradle.kts` with Spring Boot → `spring-boot`; `*.csproj`/`*.sln` → `dotnet`
+- `go.mod` → `go`; `Cargo.toml`/`Cargo.lock` → `rust`; `pubspec.yaml` with Flutter → `flutter`; `*.tf`/`.terraform.lock.hcl` → `terraform`
 
 **Environment & config**
 - `.env`, `.env.example`, `.env.local` → environment variables (list keys only, never values)
