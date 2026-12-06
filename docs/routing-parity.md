@@ -1,6 +1,6 @@
 # Routing parity contract
 
-`routing.json` is the canonical intent-to-workflow contract. The README, Codex workflow, and Claude/OpenCode orchestrator may use host-native agent names, but their ordered steps must normalize to the same contract.
+`routing.json` is the canonical intent-to-workflow contract. The `docs/workflows.md` summary, the Codex workflow, the AGENTS.md workflow block (`agents-md/shipframe-workflow.md`), and the Claude/OpenCode orchestrator may use host-native agent names, but their ordered steps must normalize to the same contract.
 
 ## Schema
 
@@ -10,7 +10,7 @@
 - `qa_gate.tokens` are alternate names for one logical QA step. The parenthetical eligibility condition remains part of the contract and is checked separately.
 - `→` means ordered steps; `·` means alternatives, not a mandatory chain.
 
-When adding or changing an intent, update its canonical route, any documented host variant, the Codex workflow and README tables, and the orchestrator route. Keep meaningful conditions (such as QA eligibility and “if fixes are requested”) intact.
+When adding or changing an intent, update its canonical route, any documented host variant, the Codex, AGENTS.md (`agents-md/`), and `docs/workflows.md` tables, and the orchestrator route. Keep meaningful conditions (such as QA eligibility and “if fixes are requested”) intact.
 
 ## Verification
 

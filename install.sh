@@ -484,9 +484,9 @@ PY
   agent_count="$(find agents -maxdepth 1 -name '*.md' | wc -l | tr -d ' ')"
   report_ok "skill count is $skill_count"
   [ "$agent_count" = "14" ] && report_ok "agent count is 14" || report_warn "agent count is $agent_count (docs/tests may need update)"
-  node <<'JS' && report_ok "README skill catalog covers installed skills" || report_err "README missing skills from skills/*"
+  node <<'JS' && report_ok "docs/skills.md catalog covers installed skills" || report_err "docs/skills.md missing skills from skills/*"
 const fs=require('fs'); const path=require('path');
-const readme=fs.readFileSync('README.md','utf8');
+const readme=fs.readFileSync('docs/skills.md','utf8');
 const skills=fs.readdirSync('skills').filter(d=>fs.existsSync(path.join('skills',d,'SKILL.md')));
 const missing=skills.filter(s=>!readme.includes('`'+s+'`'));
 if (missing.length) { console.error(missing.join('\n')); process.exit(1); }
@@ -504,9 +504,9 @@ for p in sorted(Path('skills').glob('*/SKILL.md')):
 if long:
     raise SystemExit('\n'.join(long))
 PY
-  node <<'JS' && report_ok "Codex README routing matches workflow intents" || report_warn "Codex README routing summary omits some workflow intents"
+  node <<'JS' && report_ok "docs/workflows.md routing matches workflow intents" || report_warn "docs/workflows.md routing omits some workflow intents"
 const fs=require('fs');
-const wf=fs.readFileSync('codex/dev-workflow.md','utf8'); const rm=fs.readFileSync('README.md','utf8');
+const wf=fs.readFileSync('codex/dev-workflow.md','utf8'); const rm=fs.readFileSync('docs/workflows.md','utf8');
 const intents=[...wf.matchAll(/\| `([^`]+)` \|/g)].map(m=>m[1]).filter(x=>x!=='unknown');
 const missing=intents.filter(i=>!rm.includes('`'+i+'`'));
 if (missing.length) { console.error(missing.join('\n')); process.exit(1); }

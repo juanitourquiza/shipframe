@@ -8,7 +8,9 @@ const root = path.resolve(__dirname, '..');
 const routing = JSON.parse(fs.readFileSync(path.join(root, 'routing.json'), 'utf8'));
 assert.equal(routing.schemaVersion, 2);
 const codex = fs.readFileSync(path.join(root, 'codex/dev-workflow.md'), 'utf8');
-const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+// The routing summary moved from README.md to docs/workflows.md in v1.3.0.
+const readme = fs.readFileSync(path.join(root, 'docs/workflows.md'), 'utf8');
+const agentsMd = fs.readFileSync(path.join(root, 'agents-md/shipframe-workflow.md'), 'utf8');
 const orchestrator = fs.readFileSync(path.join(root, 'agents/orchestrator-agent.md'), 'utf8');
 const claudeAgents = fs.readdirSync(path.join(root, 'agents')).filter((file) => file.endsWith('.md'));
 const routeCell = (document, intent, sectionHeading) => {
@@ -38,11 +40,12 @@ const sourceSequence = (document, intent, sectionHeading) => routeCell(document,
 
 for (const [intent, sequence] of Object.entries(routing.intents)) {
   assert.ok(codex.includes(`| \`${intent}\` |`), `Codex routing missing ${intent}`);
-  assert.ok(readme.includes(`| \`${intent}\` |`), `README routing missing ${intent}`);
+  assert.ok(readme.includes(`| \`${intent}\` |`), `docs/workflows.md routing missing ${intent}`);
   assert.ok(orchestrator.includes(`${intent}:`), `Orchestrator routing missing ${intent}`);
   const canonicalSequence = canonicalize(sequence);
   assert.deepEqual(canonicalize(sourceSequence(codex, intent, '## Routing Table')), canonicalSequence, `Codex sequence differs from routing.json for ${intent}`);
-  assert.deepEqual(canonicalize(sourceSequence(readme, intent, '## Codex workflow')), canonicalSequence, `README sequence differs from routing.json for ${intent}`);
+  assert.deepEqual(canonicalize(sourceSequence(agentsMd, intent, '## Routing Table')), canonicalSequence, `AGENTS.md workflow sequence differs from routing.json for ${intent}`);
+  assert.deepEqual(canonicalize(sourceSequence(readme, intent, '## Codex workflow')), canonicalSequence, `docs/workflows.md sequence differs from routing.json for ${intent}`);
   const variant = routing.host_variants?.[intent];
   const expectedAgent = variant?.agents || sequence;
   const scopedOrchestrator = orchestrator.split('## Routing Table')[1];

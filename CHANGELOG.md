@@ -1,22 +1,60 @@
 # Changelog
 
-## Unreleased
+## v1.3.0 — 2026-12-06
 
-### Fixed
-- Homebrew: the wrapper now runs the installer from the version-stable
-  `opt_libexec` path (exported as `SHIPFRAME_SOURCE_DIR`), so Codex, OpenCode,
-  and Agent Skills links keep resolving after `brew upgrade` and `brew cleanup`.
-- Claude Code plugin: removed the `SubagentStart` hook that asked the model to
-  record an "analytics trace" no tool could record, which wasted context on
-  every subagent start.
+This release makes ShipFrame usable by more teams and more agents: no tracker
+is required, AGENTS.md agents are supported, and installs survive upgrades.
+
+### Added
+- `install --agents`: a generic target for AGENTS.md / Agent Skills hosts
+  (Cursor, Gemini CLI, GitHub Copilot, Windsurf, Cline, Amp, Goose, Zed, ...).
+  It links skills into `~/.agents/skills` and adds a managed workflow block to
+  `<project-dir>/AGENTS.md`. See `docs/agents.md`.
+- `upgrade` re-runs install for every target recorded in the install state, and
+  `--version` prints the installed version. The Homebrew wrapper adds
+  `shipframe upgrade`, `doctor`, `uninstall`, and `--version`.
+- npm distribution: `npx shipframe install --<target>`. The CLI copies itself to
+  a version-stable directory so links survive npx cache cleanup.
+- Tracker-agnostic tickets: GitHub Issues by default, plus GitLab, Jira, Linear,
+  ClickUp, or no tracker (local `.shipframe/tasks/<slug>.md`). Configure with
+  `tracker:` / `tracker_project:` in the project profile or `AGENTS.md`; see
+  `docs/trackers.md`. Skills accept `--tracker`.
+- Technology packs: the 13 existing packs now share Detect / Commands / Review
+  focus / Release-verify / Docs sections, and eight new packs cover Django,
+  Rails, Spring Boot, .NET, Vue/Nuxt, SvelteKit, Flutter, and Terraform.
+  `init-project` detects them. Catalog: `docs/project-packs.md`.
+- Release automation: `scripts/release-version.cjs` keeps manifests in sync, and
+  a tag-triggered workflow verifies the version, publishes the GitHub Release
+  with assets, publishes to npm, and opens tap and landing bump PRs.
+- CI now also runs the GitLab review, PR-platform detection, project-memory, and
+  npm CLI tests.
 
 ### Changed
+- The README is a short quickstart. Detailed docs moved to `docs/install.md`,
+  `docs/skills.md`, `docs/workflows.md`, `docs/project-profiles.md`, and
+  `docs/pr-review.md`; the Spanish guide moved to `README.es.md`. The doctor and
+  routing parity checks read the new files.
 - The one-line installer checks out the latest stable release tag instead of
   unreleased `main`. `SHIPFRAME_REF` selects another tag or branch.
-- The ClickUp MCP server is now opt-in instead of registered for every plugin
-  user; ClickUp workflows keep working once the server is connected.
+- The ClickUp MCP server is no longer registered by the Claude Code plugin.
+  ClickUp users connect it with
+  `claude mcp add --transport http clickup https://mcp.clickup.com/mcp`.
+- `create-issue` creates one ticket in the resolved tracker; mirroring to a
+  GitHub/GitLab issue is opt-in. Branches use the ticket key
+  (`feat/ABC-142-...`, `feat/142-...`) and PRs use the tracker's closing syntax
+  (`Closes #n`, Jira/Linear keys, ClickUp URLs).
+- `templates/clickup/` moved to tracker-neutral `templates/tasks/`.
 - Removed the empty marketplace owner email and the `clickup` keyword from the
   plugin manifests.
+
+### Fixed
+- Homebrew: the wrapper runs the installer from the version-stable
+  `opt_libexec` path (exported as `SHIPFRAME_SOURCE_DIR`), so Codex, OpenCode,
+  and Agent Skills links keep resolving after `brew upgrade` and `brew cleanup`.
+  Run `shipframe upgrade` once after upgrading to re-link older installs.
+- Claude Code plugin: removed the `SubagentStart` hook that asked the model to
+  record an "analytics trace" no tool could record.
+- The Codex routing table no longer has a blank line splitting it in two.
 
 ## v1.2.0 — 2026-11-14
 
