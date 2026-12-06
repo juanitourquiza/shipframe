@@ -14,8 +14,7 @@ on:
         required: true
 
 permissions:
-  contents: write
-  id-token: write # npm provenance
+  contents: read
 
 env:
   TAG: ${{ github.event.inputs.tag || github.ref_name }}
@@ -46,6 +45,8 @@ jobs:
   github-release:
     needs: verify
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -59,7 +60,7 @@ jobs:
           mkdir -p release
           git archive --format=tar.gz --prefix="shipframe-${version}/" -o "release/shipframe-${version}.tar.gz" "$TAG"
           npm pack --pack-destination release
-          (cd release && sha256sum ./* > SHA256SUMS)
+          (cd release && sha256sum "shipframe-${version}.tar.gz" "shipframe-${version}.tgz" > SHA256SUMS)
       - name: Extract release notes from CHANGELOG
         run: |
           awk -v tag="## $TAG" 'index($0, tag)==1 {found=1; next} found && /^## v/ {exit} found {print}' CHANGELOG.md > release/NOTES.md
@@ -78,6 +79,9 @@ jobs:
   npm-publish:
     needs: verify
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # npm provenance
     steps:
       - uses: actions/checkout@v4
         with:
@@ -129,9 +133,10 @@ jobs:
           s = open(path).read()
           s = re.sub(r"(archive/refs/tags/)v[^\"]+(\.tar\.gz)", rf"\g<1>{tag}\2", s)
           s = re.sub(r"(raw\.githubusercontent\.com/[^/]+/shipframe/)v[^/]+(/README\.md)", rf"\g<1>{tag}\2", s)
-          shas = re.findall(r'sha256 "([0-9a-f]{64})"', s)
-          assert len(shas) == 2, shas
-          s = s.replace(shas[0], tarball_sha, 1).replace(shas[1], readme_sha, 1)
+          # Anchor each checksum to the url line right above it.
+          s, n1 = re.subn(r'(url "[^"]*/archive/refs/tags/[^"]+\.tar\.gz"\n\s*sha256 ")[0-9a-f]{64}(")', rf"\g<1>{tarball_sha}\2", s)
+          s, n2 = re.subn(r'(url "[^"]*/README\.md"\n\s*sha256 ")[0-9a-f]{64}(")', rf"\g<1>{readme_sha}\2", s)
+          assert n1 == 1 and n2 == 1, (n1, n2)
           open(path, "w").write(s)
           PY
           git -c user.name="shipframe-release" -c user.email="shipframe-release@users.noreply.github.com" \

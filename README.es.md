@@ -168,8 +168,6 @@ comportamiento público de skills, proceso de release o convenciones del
 proyecto, actualiza el README y la documentación relacionada del repo en el
 mismo commit/release.
 
-## Alcance de instalación
-
 ## Diagnóstico, reparación y desinstalación
 
 ```bash
