@@ -69,7 +69,8 @@ test "$(grep -c '^include:' "$GITLAB_EXISTING/.gitlab-ci.yml")" = 1
 grep -q 'project: group/central' "$GITLAB_EXISTING/.gitlab-ci.yml"
 if command -v ruby >/dev/null 2>&1; then ruby -e 'require "yaml"; YAML.load_file(ARGV[0])' "$GITLAB_EXISTING/.gitlab-ci.yml"; fi
 test "$(grep -c '^shipframe-ai-mr-review:' "$GITLAB_EXISTING/.gitlab-ci.yml")" = 1
-test "$(stat -f '%Lp' "$GITLAB_EXISTING/.gitlab-ci.yml")" = 644
+if stat -c '%a' "$GITLAB_EXISTING/.gitlab-ci.yml" >/dev/null 2>&1; then mode="$(stat -c '%a' "$GITLAB_EXISTING/.gitlab-ci.yml")"; else mode="$(stat -f '%Lp' "$GITLAB_EXISTING/.gitlab-ci.yml")"; fi
+test "$mode" = 644
 "$ROOT/scripts/manage-gitlab-ci-include.py" --remove "$GITLAB_EXISTING/.gitlab-ci.yml"
 grep -q '.gitlab/ci/base.yml' "$GITLAB_EXISTING/.gitlab-ci.yml"
 ! grep -q 'shipframe-ai-mr-review\|.gitlab/ci/shipframe-review.yml' "$GITLAB_EXISTING/.gitlab-ci.yml"
