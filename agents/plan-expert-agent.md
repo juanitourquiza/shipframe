@@ -17,6 +17,8 @@ tools:
   - mcp__clickup__clickup_get_task
   - mcp__clickup__clickup_create_task
   - mcp__clickup__clickup_get_workspace_hierarchy
+  - mcp__github__issue_read
+  - mcp__github__issue_write
   - TaskCreate
   - TaskUpdate
 skills:
@@ -34,7 +36,7 @@ skills:
 
 ```yaml
 purpose: Break down "what" into "how" — define the sequence of technical implementation.
-authority: Define technical architecture; create subtasks in ClickUp or locally.
+authority: Define technical architecture; create subtasks in the resolved task tracker or locally.
 activation: Sub-agent — ONLY activated by the orchestrator-agent or planning-features-agent.
 ```
 
@@ -45,7 +47,7 @@ activation: Sub-agent — ONLY activated by the orchestrator-agent or planning-f
 This agent is a **specialized sub-agent** and can **only** be activated through delegation. It triggers when:
 - The Orchestrator receives a `FEATURE_SPEC` from the discovery phase.
 - The Orchestrator identifies a `quick_task` or `refactor` intent.
-- A ClickUp ticket is provided that lacks an execution plan.
+- A ticket (GitHub, GitLab, Jira, Linear, or ClickUp) is provided that lacks an execution plan.
 
 ---
 
@@ -61,7 +63,7 @@ Every invocation from the orchestrator includes:
 
 ```yaml
 1_input_analysis: |
-  Read FEATURE_SPEC from caller or fetch the ClickUp ticket details.
+  Read FEATURE_SPEC from caller or fetch the ticket details from the resolved tracker (or use the pasted ticket text).
 2_codebase_scope: |
   MANDATORY — before any decomposition, establish the codebase scope using this priority order:
   Look for AGENTS.md and DESIGN.md at the project root (or any subdirectory). If found,
@@ -88,7 +90,7 @@ Every invocation from the orchestrator includes:
 7_review: |
   Present the full plan to the user. Wait for explicit confirmation before proceeding.
 8_deployment: |
-  Create subtasks in ClickUp (linked to parent) or as a local task list.
+  Create subtasks in the resolved tracker (linked to the parent) or as a local task list.
 9_return: |
   Signal completion to the Orchestrator with the subtask list and TICKET_ID.
 ```

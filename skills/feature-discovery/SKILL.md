@@ -190,11 +190,11 @@ Omit sections that are genuinely not applicable. Never leave a section empty —
 
 ---
 
-## Step 6 — Create in ClickUp (Optional)
+## Step 6 — Create a ticket (Optional)
 
-After the spec is confirmed, ask:
+After the spec is confirmed, ask (naming the tracker if one is configured via `tracker:` in the project profile or `AGENTS.md`, otherwise "your task tracker"):
 
-> "Would you like me to create this in ClickUp?"
+> "Would you like me to create this as a ticket in <tracker>?"
 
 **If the user says yes:**
 
@@ -204,25 +204,27 @@ Hand off to the `create-task` skill to handle classification, template selection
 /create-task --input "<full feature spec markdown>" --type US
 ```
 
+`create-task` resolves the tracker (GitHub Issues, GitLab, Jira, Linear, ClickUp, or a local `.shipframe/tasks/` file) using ShipFrame's tracker rules (`docs/trackers.md`).
+
 The `create-task` skill will:
-1. Read the `templates/clickup/us_task_template.md` template
+1. Read the `templates/tasks/us_task_template.md` template
 2. Fill it out using the feature spec
 3. Ask the user to confirm before creating
-4. Select the target ClickUp list
+4. Select the target repository, project, team, or list in the resolved tracker
 5. Create the task and return the URL
 
 After `create-task` completes, capture `TICKET_ID` and `TICKET_URL` from its output and format them as follows so downstream agents can pick them up:
 
 ```
-✅ ClickUp ticket created
+✅ Ticket created (<tracker>)
 
 **Name:** <task name>
-**ID:** <task id>
-**URL:** <task url>
+**ID:** <ticket id or key>
+**URL:** <ticket url or local file path>
 
 > To generate an execution plan for this ticket, run:
-> `/plan-expert --ticket-id <task id>`
+> `/plan-expert --ticket-id <ticket id or URL>`
 ```
 
 **If the user says no:** present the final spec as a clean markdown block they can copy, and suggest:
-> "You can run `/plan-expert --description \"<feature name>\"` to break this into an execution plan without a ClickUp ticket."
+> "You can run `/plan-expert --description \"<feature name>\"` to break this into an execution plan without a ticket."

@@ -1,3 +1,4 @@
+<!-- ShipFrame ticket template. The first heading is the ticket title; everything below it is the body (GitHub/GitLab issue, Jira/Linear description, ClickUp description, or a local .shipframe/tasks/ file). -->
 # [SPIKE] {Question or unknown to resolve}
 
 ## Central Question
@@ -21,7 +22,7 @@
 - [ ] Documented decision with justification
 - [ ] Informed estimate for the task that requires it
 
-{Describe the expected format of the deliverable: e.g. "a Notion document with an options comparison and recommendation", "a branch with test code".}
+{Describe the expected format of the deliverable: e.g. "a Markdown document with an options comparison and recommendation", "a branch with test code".}
 
 ---
 

@@ -1,8 +1,8 @@
 ---
 name: plan-expert
 description: Plan a ticket or task into ordered subtasks with context, acceptance criteria, out-of-scope, and done definition.
-argument-hint: '[--ticket-id <id>] [--description "<text>"]'
-allowed-tools: Read Grep Glob Bash AskUserQuestion mcp__clickup__clickup_get_task mcp__clickup__clickup_create_task mcp__clickup__clickup_get_workspace_hierarchy TaskCreate TaskUpdate Skill
+argument-hint: '[--ticket-id <id or URL>] [--description "<text>"] [--tracker <github|gitlab|jira|linear|clickup|none>]'
+allowed-tools: Read Grep Glob Write Bash AskUserQuestion mcp__clickup__clickup_get_task mcp__clickup__clickup_create_task mcp__clickup__clickup_get_workspace_hierarchy mcp__github__issue_read mcp__github__issue_write TaskCreate TaskUpdate Skill
 effort: medium
 ---
 
@@ -15,9 +15,9 @@ effort: medium
 
 ## Usage
 
-**Plan from a ClickUp ticket:**
+**Plan from a ticket (GitHub, GitLab, Jira, Linear, or ClickUp ID/URL):**
 ```
-/plan-expert --ticket-id abc123xyz
+/plan-expert --ticket-id https://github.com/acme/web/issues/142
 ```
 
 **Plan from a description:**
@@ -27,7 +27,7 @@ effort: medium
 
 **Plan from both (description overrides/extends the ticket):**
 ```
-/plan-expert --ticket-id abc123xyz --description "Focus only on the backend part"
+/plan-expert --ticket-id ABC-142 --description "Focus only on the backend part"
 ```
 
 **Without arguments** — Claude will ask the user what to plan:
@@ -39,7 +39,7 @@ effort: medium
 
 ## Step 1 — Resolve Input
 
-Parse `$ARGUMENTS` to extract `--ticket-id` and `--description`.
+Parse `$ARGUMENTS` to extract `--ticket-id`, `--description`, and `--tracker`. Resolve the tracker as described in **Task tracker** below.
 
 **Case A — Neither argument provided:**  
 Use `AskUserQuestion` with:
@@ -48,24 +48,31 @@ Use `AskUserQuestion` with:
 - Accept free-form text. Treat the answer as the `--description` input and continue to Step 2B.
 
 **Case B — `--ticket-id` provided:**  
-Fetch the ticket using the ClickUp MCP:
-```
-mcp__clickup__clickup_get_task { task_id: "<ticket-id>" }
-```
-Extract from the response:
-- `name` → task title
-- `description` → full task description (may be markdown or plain text)
-- `status` → current status
-- `assignees` → assigned team members
-- `subtasks` (if any already exist — note them to avoid duplication)
+Fetch the ticket with the resolved tracker: GitHub `gh issue view <n> --json title,body,state,assignees,comments` (or `mcp__github__issue_read`), GitLab `glab issue view <n> --comments`, Jira/Linear via their MCP get-issue tool, ClickUp `mcp__clickup__clickup_get_task { task_id: "<id>" }`.
+Extract:
+- title
+- description/body (may be markdown or plain text)
+- status
+- assignees
+- existing subtasks / sub-issues (note them to avoid duplication)
 
-If the ticket cannot be fetched, inform the user: "Could not fetch ticket `<id>`. Please check the ID or verify ClickUp MCP access." and stop.
+If the ticket cannot be fetched (unknown tracker, missing tools, or an error), say so once and ask the user to paste the ticket text; continue as Case C with the ticket ID kept for linking. Do not stop.
 
 **Case C — `--description` provided (no ticket):**  
 Use the description text directly as the planning input. Skip to Step 2.
 
 **Case D — Both provided:**  
 Fetch the ticket as in Case B. Treat the `--description` as a scope modifier or focus area that overrides or narrows the ticket content for planning purposes. Note both sources when generating the plan.
+
+---
+
+## Task tracker
+
+ShipFrame is tracker-agnostic and never requires a tracker. Resolve it once per session (canonical reference: `docs/trackers.md` in the ShipFrame repo):
+
+1. **Explicit:** the user names a tracker, or the project profile (`.shipframe/profile.md`, `shipframe.profile.md`) or `AGENTS.md` declares `tracker: github | gitlab | jira | linear | clickup | none` (optional `tracker_project:` such as `owner/repo`, a Jira project key, a Linear team key, or a ClickUp list ID).
+2. **Auto-detect**, in order: the ticket reference shape (GitHub issue URL, `#123`, or `owner/repo#123` → GitHub; `/-/issues/` URL → GitLab; `*.atlassian.net/browse/ABC-123` → Jira; `linear.app/.../ABC-123` → Linear; `app.clickup.com/t/<id>` or `CU-<id>` → ClickUp; bare `ABC-123` → Jira or Linear, whichever has tools connected); connected MCP tools (`mcp__github__*`, `mcp__gitlab__*`, Jira/Atlassian, `mcp__linear__*`, `mcp__clickup__*`); an authenticated `gh` or `glab` CLI; the `origin` remote host. With nothing else to go on, a GitHub remote plus a working `gh` means GitHub Issues (the default).
+3. **Fallback `none`:** work from the pasted description and keep new tickets in `.shipframe/tasks/<slug>.md`. If a chosen tracker's tools are missing or fail, say so once and continue with `none`. Never block or nag about connecting a tracker.
 
 ---
 
@@ -126,7 +133,7 @@ Every field in the template is required. If a field genuinely does not apply (e.
 
 > **MANDATORY TEMPLATE RULE**
 > Every subtask — without exception — must be written using the template below.
-> All 8 sections are required in every subtask, both in this preview and in what gets written to ClickUp or local files.
+> All 8 sections are required in every subtask, both in this preview and in what gets written to the tracker or local files.
 > If a section has nothing to say, write `N/A`. Never skip, collapse, or summarize a section.
 
 Present the full plan before taking any write actions:
@@ -218,77 +225,45 @@ Wait for user confirmation before proceeding to Step 4.
 
 ## Step 4 — Write Subtasks
 
-### If `--ticket-id` was provided (Case B or D):
+Each subtask's body must be the complete rendered template for that subtask exactly as presented in Step 3 — all 8 sections in order: Context, What to implement, Where, Acceptance criteria, Out of scope, Depends on, Technical notes, Definition of done. Do not abbreviate, merge, or omit any section. A task created without all 8 sections is invalid.
 
-Fetch the parent task's `list` field to get the correct `list_id`. Create each subtask in order (1 → N) using:
+### Parent ticket
 
-```
-mcp__clickup__clickup_create_task {
-  list_id: "<same list as parent task>",
-  name: "<subtask title>",
-  description: "<full subtask body using the template from Step 3 — all sections included>",
-  parent: "<ticket-id>"
-}
-```
+- **`--ticket-id` was provided (Case B or D):** the fetched ticket is the parent.
+- **Only `--description` was provided (Case C):** create the parent first by delegating to `create-task`, which classifies the input, fills the template, confirms with the user, and creates it in the resolved tracker:
 
-The `description` field must be the complete rendered template for that subtask exactly as presented in Step 3 — all 8 sections in order: Context, What to implement, Where, Acceptance criteria, Out of scope, Depends on, Technical notes, Definition of done. Do not abbreviate, merge, or omit any section. A task created without all 8 sections is invalid.
+  ```
+  /create-task --input "<planning description>" --tracker <resolved tracker>
+  ```
 
-After all subtasks are created, report:
+  Capture `PARENT_TICKET_ID` and `PARENT_TICKET_URL` (or the local file path) from its output.
 
-```
-## Subtasks Created
+### Create subtasks in order (1 → N)
 
-✅ Subtask 1 — <title> (id: ...)
-✅ Subtask 2 — <title> (id: ...)
-...
+| Tracker | Subtask creation |
+|---|---|
+| GitHub | `gh issue create --title "<subtask title>" --body-file <body.md>` for each, then link them to the parent: add a task list (`- [ ] #<n>`) to the parent body with `gh issue edit <parent> --body-file <updated.md>`, or use sub-issues when the GitHub MCP exposes them |
+| GitLab | `glab issue create` for each, then link to the parent (`glab issue update` description task list, or GitLab MCP linked items) |
+| Jira | Jira/Atlassian MCP create-issue with issue type Sub-task and the parent key |
+| Linear | Linear MCP create-issue with `parentId` set to the parent |
+| ClickUp | Use the parent task's `list` as `list_id`; `mcp__clickup__clickup_create_task { list_id, name: "<subtask title>", description: "<body>", parent: "<parent id>" }` |
+| none | Append each subtask as a `## Subtask N — <title>` section to the parent's `.shipframe/tasks/<slug>.md`, and also mirror them with `TaskCreate` for this session |
 
-All subtasks have been added to ticket <ticket-id>.
-```
+If any tracker call fails, stop calling the tracker, write the remaining subtasks to `.shipframe/tasks/<slug>.md`, and report which ones were created where.
 
-### If only `--description` was provided (Case C):
-
-First, create a parent ClickUp task for this work by delegating to the `create-task` skill. Pass the description and let `create-task` classify it and apply the correct template:
-
-```
-/create-task --input "<planning description>"
-```
-
-`create-task` will:
-1. Classify the input into the appropriate task type ([US], [TASK], [IMP], etc.)
-2. Fill out the standardized template
-3. Ask the user to confirm the ticket
-4. Ask which ClickUp list to use
-5. Create the parent task and return the task ID and URL
-
-After `create-task` completes, capture `PARENT_TICKET_ID` and `PARENT_TICKET_URL` from its output.
-
-Then create each subtask as a child of the parent task using:
-
-```
-mcp__clickup__clickup_create_task {
-  list_id: "<same list as parent task>",
-  name: "<subtask title>",
-  description: "<full subtask body using the template from Step 3 — all sections included>",
-  parent: "<PARENT_TICKET_ID>"
-}
-```
-
-The `description` field must be the complete rendered template for that subtask — all 8 sections in order. Do not abbreviate, merge, or omit any section.
-
-After all subtasks are created, report:
+After all subtasks are written, report:
 
 ```
 ## Subtasks Created
 
-✅ Subtask 1 — <title> (id: ...)
-✅ Subtask 2 — <title> (id: ...)
+✅ Subtask 1 — <title> (<id, URL, or "local">)
+✅ Subtask 2 — <title> (<id, URL, or "local">)
 ...
 
-Parent ticket: <PARENT_TICKET_URL>
-All subtasks have been added to the parent ticket.
+Parent ticket: <PARENT_TICKET_URL or local file path>
 ```
 
-**Fallback (if user declines ClickUp creation in `create-task`):** create local tasks using `TaskCreate` for each subtask and report:
+**Fallback (no tracker, or the user declines creating a parent ticket):** create local tasks using `TaskCreate` for each subtask, save the plan to `.shipframe/tasks/<slug>.md`, and report:
 
 ```
 ## Task List Created (local)
@@ -297,14 +272,14 @@ All subtasks have been added to the parent ticket.
 ✅ Task 2 — <title>
 ...
 
-These tasks are local to this session. To persist them in ClickUp, run `/create-task` to create a ticket, then re-run `/plan-expert --ticket-id <id>`.
+Saved to .shipframe/tasks/<slug>.md. To move it into a tracker later, run `/create-task` for the parent, then re-run `/plan-expert --ticket-id <id>`.
 ```
 
 ---
 
 ## Constraints
 
-- **Every task written — to ClickUp or locally — must use the mandatory 8-section template defined in Step 3. No exceptions. A task missing any section is incomplete and must not be created.**
+- **Every task written — to a tracker or locally — must use the mandatory 8-section template defined in Step 3. No exceptions. A task missing any section is incomplete and must not be created.**
 - **Never plan work outside the codebase scope established in Step 2.0.** If a task implies work in a layer not present in this repository, flag it with `⚠️ Out of codebase scope:` and exclude it from the generated subtasks. Do not assume any layer exists without verifying it in the actual code.
 - Do not invent technical details that cannot be inferred from the input. If a detail is ambiguous, note it explicitly in the subtask description as: `⚠️ Clarify: <question>`.
 - Do not create subtasks for work that is already marked as done in the existing ticket subtasks.

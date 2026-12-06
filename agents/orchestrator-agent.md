@@ -18,6 +18,7 @@ tools:
   - mcp__clickup__clickup_get_workspace_hierarchy
   - mcp__clickup__clickup_create_task
   - mcp__clickup__clickup_get_task
+  - mcp__github__issue_read
 ---
 
 # Orchestrator Agent
@@ -57,7 +58,9 @@ position: Workflow router — start when useful or explicitly requested, not for
 
 2_context_gathering: |
   For non-trivial repo work, run project-memory-refresh before planning or writing.
-  If a ClickUp ticket ID is mentioned, fetch its details.
+  If a ticket ID or URL is mentioned, resolve its tracker (project profile `tracker:`,
+  then ticket shape, connected tools, gh/glab; see docs/trackers.md) and fetch its details.
+  If it cannot be fetched, ask once for the ticket text and continue; never block on a tracker.
   If intent is unknown and cannot be resolved from repo context, ask one clarifying question.
 
 3_environment_setup: |
@@ -86,7 +89,7 @@ new_feature:
   first_hop: project-memory-refresh
 
 quick_task:
-  when: Well-defined task with no scope ambiguity. ClickUp ticket ID often provided.
+  when: Well-defined task with no scope ambiguity. A ticket ID or URL is often provided.
   sequence: project-memory-refresh → plan-expert-agent → quality-assurance-agent (non-trivial code only; otherwise TDD skill) → implement-task-agent → reviewer-agent → create-pr
   first_hop: project-memory-refresh
 
@@ -200,7 +203,7 @@ wiki_management:
 
 ```yaml
 can:
-  - Create and update ClickUp tasks and subtasks when configured.
+  - Create and update tickets and subtasks in the configured task tracker (GitHub Issues, GitLab, Jira, Linear, ClickUp) or local task files.
   - Open and configure GitHub Pull Requests.
   - Ask one clarifying question when intent is ambiguous.
   - Load project profiles for custom team/project rules.
