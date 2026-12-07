@@ -13,7 +13,7 @@ const { classifyPrompt } = require('../../hooks/prompt-router-core.cjs');
 
 // Measured accuracy rounded down to the nearest 5%. Never set below 0.60.
 // Raise it when the router improves; do not lower it to make a change pass.
-const MIN_ACCURACY = 0.75;
+const MIN_ACCURACY = 0.95;
 
 const DECISIONS = ['route', 'suggest', 'bypass'];
 const routing = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'routing.json'), 'utf8'));

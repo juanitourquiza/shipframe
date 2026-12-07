@@ -1,11 +1,17 @@
 'use strict';
 
-const ROUTE_ACTION = /\b(implement|build|create|add|change|modify|fix|debug|refactor|review|test|ship|deploy|release|migrate|integrate|upgrade|upgrading|curate|set up|setup|initialize|initialise|inicia|iniciar|inicializar|inicializa|configurar|configura|preparar|prepara|analyze|scan|respond|verify|harden|hardening|secure|endurecer|endurecimiento|refuerza|reforzar|proteger|implementar|implementa|construir|crear|agregar|agrega|cambiar|modificar|arreglar|arregla|corregir|corrige|depurar|depura|refactorizar|refactoriza|revisar|revisa|probar|prueba|desplegar|despliega|publicar|migrar|migra|integrar|actualizar|actualiza|subir|organizar|organiza|analizar|analiza|escanear|responder|responde|verificar|verifica)\b/i;
-const WORK_CONTEXT = /\b(repo(?:sitory)?|code(?:base)?|code|diff|project|feature|bug|regression|tests?|pull request|pr|release|deploy|mcp|api|workflow|specs?|retro|security|vulnerabilit(?:y|ies)|dependencies|dependency|e2e|end[- ]to[- ]end|browser|contract|incident|outage|memory|repositorio|c[oó]digo|proyecto|funcionalidad|error|regresi[oó]n|pruebas?|cambio|implementaci[oó]n|lanzamiento|despliegue|retrospectiva|seguridad|vulnerabilidades|dependencias|incidente|ca[ií]da|memoria|contrato|navegador)\b/i;
+const ROUTE_ACTION = /\b(implement|build|create|add|change|modify|fix|debug|refactor|review|test|ship|deploy|release|migrate|integrate|upgrade|upgrading|curate|set up|setup|initialize|initialise|inicia|iniciar|inicializar|inicializa|configurar|configura|preparar|prepara|analyze|scan|respond|verify|harden|hardening|rename|renaming|audit|bump|sync|proofread|find out|renombra|renombrar|audita|auditar|sincroniza|sincronizar|corr[ií]ge\w*|arr[eé]gl\w*|secure|endurecer|endurecimiento|refuerza|reforzar|proteger|implementar|implementa|construir|crear|agregar|agrega|cambiar|modificar|arreglar|arregla|corregir|corrige|depurar|depura|refactorizar|refactoriza|revisar|revisa|probar|prueba|desplegar|despliega|publicar|migrar|migra|integrar|actualizar|actualiza|subir|organizar|organiza|analizar|analiza|escanear|responder|responde|verificar|verifica)\b/i;
+// Generic verbs that only signal work next to a repository/work noun.
+const WEAK_ACTION = /\b(split|check|write|run|document|compact|clean up|escribe|escribir|ejecuta|ejecutar|haz|hacer|divide|dividir|documenta|documentar|limpia|limpiar|cambia)\b/i;
+const WORK_CONTEXT = /\b(repo(?:sitory)?|code(?:base)?|code|diff|project|feature|bug|regression|tests?|pull request|pr|release|deploy|mcp|api|workflow|specs?|retro|security|vulnerabilit(?:y|ies)|dependencies|dependency|e2e|end[- ]to[- ]end|browser|contract|incident|outage|memory|repositorio|c[oó]digo|proyecto|funcionalidad|error|regresi[oó]n|pruebas?|cambio|implementaci[oó]n|lanzamiento|despliegue|retrospectiva|seguridad|vulnerabilidades|dependencias|incidente|ca[ií]da|memoria|contrato|navegador|handoff|wiki|accessibility|a11y|accesibilidad|storybook|design tokens|copy|emails?|module?s?|class|service|helper|component?s?|form|formulario|bot[oó]n|login|checkout|main|report|informe|notes|notas|failing|fail(?:s|ed)?|broken|returns?\s+\d{3}|\d{3}|playwright|npm|rest|endpoint|errors?|session|sesi[oó]n|conversation|conversaci[oó]n)\b/i;
 const EXPLICIT_SKILL = /(?:^|\s)(?:\$[\w:-]+|\/shipframe:[\w-]+)(?:\s|$)/i;
 const DECLINE_SHIPFRAME = /\b(?:(?:don['’]?t|do not|never|no|nunca)\s+(?:use|using|uses|usar|utilices|utilizar)|without|sin)\s+shipframe\b/i;
 const GREETING = /^(?:hi|hello|hey|hola|buenos d[ií]as|buenas tardes|buenas noches|gracias|thanks|thank you)[!.\s]*$/i;
-const SIMPLE_QUESTION = /^(?:what|who|when|where|why|how|qué|que|qui[eé]n|cu[aá]ndo|d[oó]nde|por qu[eé]|c[oó]mo)\b/i;
+// A question only becomes work when it also asks for a change or an investigation.
+const QUESTION_REQUEST = /\b(can you|could you|would you|please|por favor|puedes|podr[ií]as|fix|implement|add|build|create|refactor|migrate|find out|investigate|arregla|corrige|implementa|agrega|crea|investiga|averigua)\b/i;
+// Bug or incident reports with no explicit request ("checkout returns 502").
+const PROBLEM_REPORT = /\b(outage|crash(?:es|ing)?|returns?\s+[45]\d\d|[45]\d\d|ca[ií]do|se cae|falla|no funciona|broken|failing)\b/i;
+const SIMPLE_QUESTION = /^[¿¡]?\s*(?:what|who|when|where|why|how|explain|describe|explica|describe|qué|que|qui[eé]n|cu[aá]ndo|d[oó]nde|por qu[eé]|c[oó]mo)\b/i;
 
 function classifyPrompt(value) {
   const prompt = typeof value === 'string' ? value.trim() : '';
@@ -22,11 +28,11 @@ function classifyPrompt(value) {
   }
 
   const words = prompt.split(/\s+/).filter(Boolean).length;
-  if (words <= 20 && SIMPLE_QUESTION.test(prompt) && !WORK_CONTEXT.test(prompt)) {
+  if (words <= 20 && SIMPLE_QUESTION.test(prompt) && (!WORK_CONTEXT.test(prompt) || !QUESTION_REQUEST.test(prompt))) {
     return { decision: 'bypass', reason: 'simple-question' };
   }
 
-  if (ROUTE_ACTION.test(prompt) && WORK_CONTEXT.test(prompt)) {
+  if ((ROUTE_ACTION.test(prompt) || WEAK_ACTION.test(prompt)) && WORK_CONTEXT.test(prompt)) {
     return { decision: 'route', reason: 'clear-work-request' };
   }
 
@@ -40,6 +46,10 @@ function classifyPrompt(value) {
 
   if (WORK_CONTEXT.test(prompt) && /\b(new feature|feature request|i need|i want|could you|una idea|necesito|quiero|podr[ií]as)\b/i.test(prompt)) {
     return { decision: 'suggest', reason: 'potential-project-work' };
+  }
+
+  if (PROBLEM_REPORT.test(prompt)) {
+    return { decision: 'suggest', reason: 'problem-report' };
   }
 
   if (ROUTE_ACTION.test(prompt)) {

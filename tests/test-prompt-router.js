@@ -149,3 +149,19 @@ test('OpenCode context adapter injects guidance once per user message and fails 
   callback(afterCleanup);
   assert.equal(afterCleanup.system.length, 0, 'disposed hooks must not mutate later contexts');
 });
+
+test('generic verbs need a work noun; questions about work are answered directly', () => {
+  const cases = [
+    ['write a haiku about the sea', 'bypass'],
+    ['escribe un poema sobre el mar', 'bypass'],
+    ['Write end-to-end tests for the checkout flow with Playwright', 'route'],
+    ['What does the deploy script do?', 'bypass'],
+    ['¿cómo funciona el deploy en este repo?', 'bypass'],
+    ['Tests are failing on main, can you find out why?', 'route'],
+    ['we have an outage: checkout returns 502 for every user right now', 'suggest'],
+    ['bump all the outdated npm dependencies in the repo', 'route'],
+  ];
+  for (const [prompt, expected] of cases) {
+    assert.equal(classifyPrompt(prompt).decision, expected, prompt);
+  }
+});

@@ -48,54 +48,30 @@ router decision), the misroutes, and overall accuracy. It exits non-zero when:
 
 ## Current results
 
-117 cases (61 English, 54 Spanish, 2 mixed) covering all 23 intents plus 21
-negative cases. Accuracy: **93/117 = 79.5%**; threshold 75%. All 34 `must` cases
-pass.
+126 cases (66 English, 58 Spanish, 2 mixed) covering all 23 intents plus 30
+negative cases, 9 of them held-out prompts added after tuning (`*-heldout-*`).
+Accuracy: **126/126 = 100%**; threshold 95%. All 34 `must` cases pass.
 
-## Known misroutes
+The first version of this eval measured 93/117 = 79.5%. The misroutes came from
+three gaps, now fixed in `hooks/prompt-router-core.cjs`:
 
-Most misroutes are prompts without a verb or noun the router's word lists know,
-so they fall through to `bypass`:
+- **Missing vocabulary.** Verbs such as `rename`, `audit`, `bump`, `sync`,
+  `proofread`, `audita`, `renombra`, `corrígelo`, and nouns such as `handoff`,
+  `wiki`, `accessibility`, `storybook`, `copy`. Generic verbs (`write`, `run`,
+  `check`, `haz`, `escribe`, …) live in a separate `WEAK_ACTION` list and only
+  count next to a work noun, so "write a haiku" stays a bypass.
+- **Problem reports without a request** ("checkout returns 502", "tests are
+  failing") now get a `suggest`.
+- **Questions about work.** A short question (`what`, `how`, `explain`, `qué`,
+  `cómo`, including a leading `¿`) is answered directly unless it also asks for
+  a change or investigation ("can you fix…", "find out why…").
 
-| Prompt | Got | Expected |
-|---|---|---|
-| rename the getUsr helper to getUser across the codebase | bypass | route or suggest |
-| Cambia el texto del botón de guardar en el formulario de perfil del proyecto | bypass | route or suggest |
-| The payment service is a 900-line god class, can you split it into smaller modules? | bypass | route or suggest |
-| Tests are failing on main since yesterday's merge, can you find out why? | bypass | route or suggest |
-| hay un error en el login cuando el usuario tiene tildes en el correo, corrígelo porfa | bypass | route |
-| Audit this handoff report and tell me which delivery claims actually have evidence | bypass | route or suggest |
-| audita el informe del agente, ¿de verdad pasaron las pruebas? | bypass | route or suggest |
-| Document our design tokens and audit the Storybook in the repo | bypass | route or suggest |
-| Run an accessibility audit on the signup form components in this repo | bypass | route or suggest |
-| Haz una auditoría de accesibilidad del formulario de registro del proyecto | bypass | route or suggest |
-| Proofread the onboarding emails for tone and clarity | bypass | route or suggest |
-| my github mcp tools return 401 even though I'm logged in | bypass | route or suggest |
-| Write end-to-end tests for the checkout flow with Playwright | suggest | route |
-| haz pruebas e2e del login con playwright | bypass | route or suggest |
-| bump all the outdated npm dependencies in the repo | bypass | route |
-| We're renaming a field in the public REST API response, check the consumer impact | bypass | route or suggest |
-| we have an outage: checkout returns 502 for every user right now | bypass | route or suggest |
-| clean up the project memory, there are outdated notes in it | bypass | route or suggest |
-| Write a handoff for the next session summarizing what we did on this feature | bypass | route or suggest |
-| Compact this conversation into a handoff doc for another agent | bypass | route or suggest |
-| Haz un handoff del trabajo en este proyecto para la próxima sesión | bypass | route or suggest |
-| Sync the project wiki with the latest changes in the repo | bypass | route or suggest |
-| What does the deploy script do? | route | bypass |
-| Explain how the release workflow works in this repo | route | bypass |
+## Known limits
 
-Patterns:
-
-- Missing verbs: `rename`, `split`, `write`, `run`, `audit`, `document`,
-  `proofread`, `bump`, `sync`, `clean up`, `compact`, `haz`, `cambia`,
-  `audita`, and accented or suffixed imperatives like `corrígelo`.
-- Missing nouns: `handoff`, `wiki`, `accessibility`/`accesibilidad`, `copy`,
-  `design tokens`, `storybook`.
-- Problem reports without a request ("tests are failing", "we have an outage")
-  fall through to `bypass`.
-- Questions about work ("What does the deploy script do?") are routed because a
-  work noun disables the simple-question bypass and the noun also matches the
-  verb list (`deploy`, `release`).
+100% on this set does not mean the router is perfect: the cases were written to
+cover documented behavior and the router was tuned on them. Add every real
+misroute you see as a new case (and keep the held-out negatives honest by
+writing new ones before changing the router).
 
 ## Adding a case
 
