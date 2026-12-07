@@ -11,6 +11,9 @@ ShipFrame son skills en Markdown, flujos de agentes e instaladores para
 (Cursor, Gemini CLI, GitHub Copilot, Windsurf, Cline, …). Funciona con **GitHub
 Issues, GitLab, Jira, Linear, ClickUp o sin tracker**. Licencia MIT, sin telemetría.
 
+<p align="center"><img src="docs/assets/demo-codex-issue-1.gif" alt="Ejecución real: ShipFrame + Codex arreglan el issue #1 de shipframe-demo con el test primero y abren un PR borrador con evidencia" width="760"></p>
+<p align="center"><sub>Ejecución real sin editar (acelerada 1,6×). Pruébalo en el <a href="https://github.com/juanitourquiza/shipframe-demo">repo demo</a>.</sub></p>
+
 ## Instalación rápida
 
 | Agente | Comando |

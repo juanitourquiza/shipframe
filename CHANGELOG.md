@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## v1.4.0 — 2026-12-07
+
+ShipFrame now installs natively on Windows (Git Bash, no WSL required), and the prompt fast path is measured by a behavioral eval in CI.
 
 ### Added
 
