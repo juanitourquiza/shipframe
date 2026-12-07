@@ -203,6 +203,22 @@ test('shipframe mcp speaks MCP over stdio', async (t) => {
   await server.close();
 });
 
+test('server.json matches the npm package for the MCP Registry', () => {
+  const pkg = require('../package.json');
+  const server = JSON.parse(fs.readFileSync(path.join(root, 'server.json'), 'utf8'));
+  assert.equal(server.name, pkg.mcpName);
+  assert.match(server.name, /^io\.github\.juanitourquiza\//);
+  assert.ok(server.description.length <= 100);
+  assert.equal(server.version, pkg.version);
+  const [npm] = server.packages;
+  assert.equal(npm.registryType, 'npm');
+  assert.equal(npm.identifier, pkg.name);
+  assert.equal(npm.version, pkg.version);
+  assert.equal(npm.transport.type, 'stdio');
+  assert.deepEqual(npm.packageArguments, [{ type: 'positional', value: 'mcp' }]);
+  assert.ok(pkg.files.includes('server.json'));
+});
+
 test('route falls back to quick_task for work without a specific intent', () => {
   const { route } = require('../lib/mcp-server.cjs');
   const routed = route('Please change the timeout setting in the config module of this project');

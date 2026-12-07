@@ -27,6 +27,14 @@ const files = {
     },
     set: (s, v) => s.replace(/("version":\s*")[^"]+(")/g, `$1${v}$2`),
   },
+  'server.json': {
+    get: (s) => {
+      const m = JSON.parse(s);
+      const versions = new Set([m.version, ...m.packages.map((p) => p.version)]);
+      return versions.size === 1 ? [...versions][0] : `mixed(${[...versions].join(',')})`;
+    },
+    set: (s, v) => s.replace(/("version":\s*")[^"]+(")/g, `$1${v}$2`),
+  },
   'plugin.yaml': {
     get: (s) => (s.match(/^version:\s*(\S+)/m) || [])[1],
     set: (s, v) => s.replace(/^version:\s*\S+/m, `version: ${v}`),
