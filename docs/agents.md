@@ -15,7 +15,7 @@ It does two things:
 1. Links every ShipFrame skill into `~/.agents/skills/<name>/SKILL.md` (the
    shared Agent Skills layout).
 2. Adds a managed block (between `<!-- BEGIN shipframe … -->` and
-   `<!-- END shipframe -->`) to `<project>/AGENTS.md` with the routing table and
+   `<!-- END shipframe -->`) to `PROJECT_DIR/AGENTS.md` with the routing table and
    lifecycle rules. Your own `AGENTS.md` content is preserved.
 
 Re-run it after upgrading, or run `shipframe upgrade` to refresh every recorded

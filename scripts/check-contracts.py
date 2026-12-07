@@ -2,6 +2,7 @@
 """Validate required metadata and naming consistency for skills and agents."""
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -149,8 +150,34 @@ def validate(root=ROOT):
     return errors
 
 
+# The Hermes plugin catalog's install scan (tools/skills_guard.py, rule
+# agent_config_mod_shell) reads an angle-bracket placeholder before /AGENTS.md as a redirect
+# into an agent config file and rejects the plugin. Use PROJECT_DIR/AGENTS.md.
+HERMES_SHELL_WRITE = re.compile(
+    r"(?:>>|[\w\"'`)\]]\s*>)\s*[~\w./-]*(?:AGENTS\.md|CLAUDE\.md|\.cursorrules|\.clinerules)(?!\.?\w)"
+)
+
+
+def validate_hermes_scan_safe():
+    errors = []
+    tracked = subprocess.run(
+        ["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=False
+    ).stdout.split()
+    for rel in tracked:
+        if rel.startswith("tests/") or not rel.endswith((".md", ".sh", ".py", ".yaml", ".yml", ".json", ".toml", ".cjs", ".js")):
+            continue
+        try:
+            text = (ROOT / rel).read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        for number, line in enumerate(text.splitlines(), 1):
+            if HERMES_SHELL_WRITE.search(line):
+                errors.append(f"{rel}:{number}: looks like a shell write into an agent config file (Hermes scan rejects it); use PROJECT_DIR/AGENTS.md, not an angle-bracket placeholder")
+    return errors
+
+
 if __name__ == "__main__":
-    failures = validate()
+    failures = validate() + validate_hermes_scan_safe()
     if failures:
         print("Contract validation failed:", file=sys.stderr)
         print("\n".join(f"- {failure}" for failure in failures), file=sys.stderr)

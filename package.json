@@ -1,6 +1,6 @@
 {
   "name": "shipframe",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "AI coding workflows for teams that plan, prove, and ship — skills and agents for Claude Code, Codex CLI, OpenCode, and AGENTS.md agents.",
   "keywords": [
     "ai",

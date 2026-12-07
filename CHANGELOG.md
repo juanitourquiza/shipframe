@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## v1.5.1 — 2026-12-07
+
+### Fixed
+
+- The Hermes plugin catalog's install scan rated ShipFrame `dangerous` since v1.3.0: it read the angle-bracket placeholder before `/AGENTS.md` in the installer help, `docs/agents.md` and this changelog as a shell redirect into an agent config file. The text now says `PROJECT_DIR/AGENTS.md`, `hermes plugins validate .` passes again, and `scripts/check-contracts.py` fails CI if the pattern comes back.
+
 ## v1.5.0 — 2026-12-07
 
 ### Added
@@ -64,7 +70,7 @@ is required, AGENTS.md agents are supported, and installs survive upgrades.
 - `install --agents`: a generic target for AGENTS.md / Agent Skills hosts
   (Cursor, Gemini CLI, GitHub Copilot, Windsurf, Cline, Amp, Goose, Zed, ...).
   It links skills into `~/.agents/skills` and adds a managed workflow block to
-  `<project-dir>/AGENTS.md`. See `docs/agents.md`.
+  `PROJECT_DIR/AGENTS.md`. See `docs/agents.md`.
 - `upgrade` re-runs install for every target recorded in the install state, and
   `--version` prints the installed version. The Homebrew wrapper adds
   `shipframe upgrade`, `doctor`, `uninstall`, and `--version`.

@@ -31,7 +31,7 @@ Install targets:
   --codex-agents Install ShipFrame native Codex roles globally (explorer + reviewer; opt-in).
   --agents       Install for AGENTS.md / Agent Skills hosts (Cursor, Gemini CLI, Copilot,
                  Windsurf, Cline, ...): skills in ~/.agents/skills + workflow block in
-                 <project-dir>/AGENTS.md.
+                 PROJECT_DIR/AGENTS.md (PROJECT_DIR: --project-dir, default: current dir).
   --all          Install for Claude Code, OpenCode, and Codex (shared skills for each host).
 
 Actions:
