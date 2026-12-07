@@ -2,7 +2,7 @@ name: Release
 
 # Push a vX.Y.Z tag after `node scripts/release-version.cjs set X.Y.Z` and a
 # CHANGELOG "## vX.Y.Z" section are merged. This workflow verifies the version,
-# publishes the GitHub Release (+ npm when NPM_TOKEN is set), and opens bump PRs
+# publishes the GitHub Release (+ npm via Trusted Publishing or NPM_TOKEN), and opens bump PRs
 # on the Homebrew tap and the landing site (when SUITE_BUMP_TOKEN is set).
 on:
   push:
@@ -93,17 +93,25 @@ jobs:
       - name: Publish to npm
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          TRUSTED: ${{ vars.NPM_TRUSTED_PUBLISHING }}
         run: |
-          if [ -z "$NODE_AUTH_TOKEN" ]; then
-            echo "::notice::NPM_TOKEN is not set; skipping npm publish."
-            exit 0
-          fi
           version="${TAG#v}"
           if npm view "shipframe@${version}" version >/dev/null 2>&1; then
             echo "shipframe@${version} already published."
             exit 0
           fi
-          npm publish --provenance --access public
+          if [ "$TRUSTED" = "true" ]; then
+            # npm Trusted Publishing (OIDC): no token. Configure it once on
+            # npmjs.com → shipframe → Settings → Trusted Publisher → GitHub Actions
+            # (repo juanitourquiza/shipframe, workflow release.yml), then set the
+            # repository variable NPM_TRUSTED_PUBLISHING=true. Needs npm >= 11.5.1.
+            unset NODE_AUTH_TOKEN
+            npx -y npm@11 publish --access public
+          elif [ -n "$NODE_AUTH_TOKEN" ]; then
+            npm publish --provenance --access public
+          else
+            echo "::notice::Neither NPM_TRUSTED_PUBLISHING nor NPM_TOKEN is set; skipping npm publish."
+          fi
 
   bump-tap:
     needs: github-release
