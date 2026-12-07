@@ -623,6 +623,7 @@ check_opencode_router() {
 check_latest_version() {
   [ "${SHIPFRAME_NO_UPDATE_CHECK:-}" = "1" ] && return 0
   command_exists curl || return 0
+  command_exists node || return 0
   local url="${SHIPFRAME_UPDATE_CHECK_URL:-https://registry.npmjs.org/shipframe/latest}"
   local body installed result
   body="$(curl -fsSL --max-time 3 "$url" 2>/dev/null)" || return 0

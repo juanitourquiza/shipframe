@@ -175,10 +175,14 @@ jobs:
             echo "::notice::HERMES_CATALOG_TOKEN is not set; the post-release issue lists the Hermes catalog bump."
             exit 0
           fi
-          case "$TAG" in *-*) echo "::notice::Pre-release ${TAG}; the Hermes catalog only tracks stable releases."; exit 0 ;; esac
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::notice::${TAG} is not a stable vX.Y.Z tag; the Hermes catalog only tracks stable releases."
+            exit 0
+          fi
           version="${TAG#v}"
           sha="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${TAG}" --jq .sha)"
-          fork="${GITHUB_REPOSITORY_OWNER}/hermes-agent"
+          login="$(gh api user --jq .login)"
+          fork="${login}/hermes-agent"
           gh repo fork NousResearch/hermes-agent --clone=false >/dev/null 2>&1 || true
           gh repo sync "$fork" --source NousResearch/hermes-agent --branch main
           gh auth setup-git
@@ -188,9 +192,18 @@ jobs:
           branch="catalog/shipframe-${version//./-}"
           git switch -c "$branch"
           file=plugin-catalog/shipframe.yaml
+          if ! grep -q '^sha: ' "$file" || ! grep -q '^version: ' "$file"; then
+            echo "::error::${file} has no top-level sha/version lines; update the bump job."
+            exit 1
+          fi
           sed -i -E "s/^sha: .*/sha: ${sha}/; s/^version: .*/version: \"${version}\"/" "$file"
           if git diff --quiet; then
             echo "::notice::The Hermes catalog already pins ${TAG}; nothing to bump."
+            exit 0
+          fi
+          existing="$(gh pr list -R NousResearch/hermes-agent --state open --head "$branch" --json url --jq '.[0].url // empty')"
+          if [ -n "$existing" ]; then
+            echo "::notice::Hermes catalog PR already open: ${existing}"
             exit 0
           fi
           git -c user.name="shipframe-release" -c user.email="shipframe-release@users.noreply.github.com" \
@@ -204,7 +217,7 @@ jobs:
           The plugin surface is unchanged: a \`plugin.yaml\` manifest plus a dependency-free Python entrypoint that registers every skill through \`ctx.register_skill\` — no tools, hooks, middleware, or env vars; no network calls, no processes, no telemetry, no self-updater. Release notes: ${notes_url}
 
           No other catalog entries are touched."
-          gh pr create -R NousResearch/hermes-agent --base main --head "${GITHUB_REPOSITORY_OWNER}:${branch}" \
+          gh pr create -R NousResearch/hermes-agent --base main --head "${login}:${branch}" \
             --title "plugin-catalog: shipframe ${version}" --body "$body"
 
   post-release-checklist:
@@ -222,7 +235,10 @@ jobs:
           LANDING: ${{ needs.bump-landing.result }}
           HERMES: ${{ needs.bump-hermes.result }}
         run: |
-          case "$TAG" in *-*) echo "::notice::Pre-release ${TAG}; no post-release checklist."; exit 0 ;; esac
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::notice::${TAG} is not a stable vX.Y.Z tag; no post-release checklist."
+            exit 0
+          fi
           version="${TAG#v}"
           title="Post-release ${TAG}: update every platform"
           if gh issue list -R "$GITHUB_REPOSITORY" --state all --search "\"${title}\" in:title" --json number --jq 'length' | grep -qv '^0$'; then
