@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 730" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">How ShipFrame fits together</title>
+<desc id="d">A prompt router hook sends questions to a direct answer and real work to the orchestrator agent, which loads project context and routes 23 intents. A write guard hook asks for approval before direct edits. Work is delegated to plan, tests-first and implementation agents; an independent reviewer approves or blocks the diff; proof-runner and deploy-evidence collect real command output; the result is a draft PR or MR with the evidence attached.</desc>
+<defs><marker id="a-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#5b6785"/></marker>
+<marker id="r-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#fb7185"/></marker></defs>
+<rect width="960" height="730" rx="16" fill="#0b1020"/>
+<rect x="20" y="20" width="920" height="120" rx="12" fill="#111830" stroke="#1e2742" stroke-dasharray="5 5"/>
+<text x="36" y="40" font-size="11" font-weight="600" letter-spacing=".6" fill="#8b98b5" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace">01 / ENTRY  ·  HOOKS</text>
+<rect x="20" y="150" width="920" height="120" rx="12" fill="#111830" stroke="#1e2742" stroke-dasharray="5 5"/>
+<text x="36" y="170" font-size="11" font-weight="600" letter-spacing=".6" fill="#8b98b5" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace">02 / ORCHESTRATION</text>
+<rect x="20" y="280" width="920" height="120" rx="12" fill="#111830" stroke="#1e2742" stroke-dasharray="5 5"/>
+<text x="36" y="300" font-size="11" font-weight="600" letter-spacing=".6" fill="#8b98b5" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace">03 / BUILD</text>
+<rect x="20" y="410" width="920" height="120" rx="12" fill="#111830" stroke="#1e2742" stroke-dasharray="5 5"/>
+<text x="36" y="430" font-size="11" font-weight="600" letter-spacing=".6" fill="#8b98b5" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace">04 / QUALITY  ·  REVIEW · PROOF</text>
+<rect x="20" y="540" width="920" height="120" rx="12" fill="#111830" stroke="#1e2742" stroke-dasharray="5 5"/>
+<text x="36" y="560" font-size="11" font-weight="600" letter-spacing=".6" fill="#8b98b5" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace">05 / DELIVERY</text>
+<path d="M270 87 H354" fill="none" stroke="#5b6785" stroke-width="1.6" marker-end="url(#a-dark)"/>
+<text x="312" y="78" font-size="10.5" text-anchor="middle" fill="#8b98b5">question / lookup</text>
+<path d="M165 120 V140 H305 V178" fill="none" stroke="#5b6785" stroke-width="1.6" marker-end="url(#a-dark)"/>
+<text x="188" y="134" font-size="10.5" text-anchor="start" fill="#8b98b5">real work</text>
+<path d="M785 120 V146 H380 V178" fill="none" stroke="#5b6785" stroke-width="1.6" marker-end="url(#a-dark)"/>
+<text x="600" y="140" font-size="10.5" text-anchor="middle" fill="#8b98b5">loads context</text>
+<path d="M410 217 H554" fill="none" stroke="#5b6785" stroke-width="1.6" marker-end="url(#a-dark)"/>
+<text x="482" y="208" font-size="10.5" text-anchor="middle" fill="#8b98b5">its own edits</text>
+<path d="M305 250 V268 H225 V308" fill="none" stroke="#5b6785" stroke-width="1.6" marker-end="url(#a-dark)"/>
+<text x="270" y="263" font-size="10.5" text-anchor="middle" fill="#8b98b5">delegates</text>
+<path d="M665 250 V268 H755 V308" fill="none" stroke="#5b6785" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#a-dark)"/>
+<text x="770" y="263" font-size="10.5" text-anchor="start" fill="#8b98b5">asks you first</text>
+<path d="M330 347 H374" fill="none" stroke="#5b6785" stroke-width="1.6" marker-end="url(#a-dark)"/>
+<path d="M590 347 H644" fill="none" stroke="#5b6785" stroke-width="1.6" marker-end="url(#a-dark)"/>
+<text x="617" y="339" font-size="10.5" text-anchor="middle" fill="#8b98b5">red</text>
+<path d="M775 380 V438" fill="none" stroke="#5b6785" stroke-width="1.6" marker-end="url(#a-dark)"/>
+<text x="787" y="414" font-size="10.5" text-anchor="start" fill="#8b98b5">diff</text>
+<path d="M735 444 V386" fill="none" stroke="#fb7185" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#r-dark)"/>
+<text x="723" y="414" font-size="10.5" text-anchor="end" fill="#fb7185">block</text>
+<path d="M650 477 H596" fill="none" stroke="#5b6785" stroke-width="1.6" marker-end="url(#a-dark)"/>
+<text x="623" y="469" font-size="10.5" text-anchor="middle" fill="#8b98b5">approve</text>
+<path d="M485 510 V568" fill="none" stroke="#5b6785" stroke-width="1.6" marker-end="url(#a-dark)"/>
+<text x="497" y="544" font-size="10.5" text-anchor="start" fill="#8b98b5">real output</text>
+<rect x="60" y="54" width="210" height="66" rx="10" fill="#2a1220" stroke="#fb7185" stroke-width="1.5"/>
+<text x="165" y="83" font-size="14" font-weight="700" text-anchor="middle" fill="#f1f5f9">Prompt router</text>
+<text x="165" y="102" font-size="10.5" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace">UserPromptSubmit hook</text>
+<rect x="360" y="54" width="210" height="66" rx="10" fill="#0b2733" stroke="#22d3ee" stroke-width="1.5"/>
+<text x="465" y="83" font-size="14" font-weight="700" text-anchor="middle" fill="#f1f5f9">Direct answer</text>
+<text x="465" y="102" font-size="10.5" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace">questions · lookups · /skills</text>
+<rect x="680" y="54" width="210" height="66" rx="10" fill="#151c2d" stroke="#64748b" stroke-width="1.5"/>
+<text x="785" y="83" font-size="14" font-weight="700" text-anchor="middle" fill="#f1f5f9">Project context</text>
+<text x="785" y="102" font-size="10.5" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace">WIKI.md · AGENTS.md · profile</text>
+<rect x="200" y="184" width="210" height="66" rx="10" fill="#1a1d44" stroke="#818cf8" stroke-width="1.5"/>
+<text x="305" y="213" font-size="14" font-weight="700" text-anchor="middle" fill="#f1f5f9">Orchestrator</text>
+<text x="305" y="232" font-size="10.5" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace">orchestrator-agent · 23 intents</text>
+<rect x="560" y="184" width="210" height="66" rx="10" fill="#2a1220" stroke="#fb7185" stroke-width="1.5"/>
+<text x="665" y="213" font-size="14" font-weight="700" text-anchor="middle" fill="#f1f5f9">Write guard</text>
+<text x="665" y="232" font-size="10.5" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace">PreToolUse hook</text>
+<rect x="120" y="314" width="210" height="66" rx="10" fill="#1a1d44" stroke="#818cf8" stroke-width="1.5"/>
+<text x="225" y="343" font-size="14" font-weight="700" text-anchor="middle" fill="#f1f5f9">Plan</text>
+<text x="225" y="362" font-size="10.5" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace">plan-expert-agent</text>
+<rect x="380" y="314" width="210" height="66" rx="10" fill="#1a1d44" stroke="#818cf8" stroke-width="1.5"/>
+<text x="485" y="343" font-size="14" font-weight="700" text-anchor="middle" fill="#f1f5f9">Tests first</text>
+<text x="485" y="362" font-size="10.5" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace">quality-assurance-agent</text>
+<rect x="650" y="314" width="210" height="66" rx="10" fill="#1a1d44" stroke="#818cf8" stroke-width="1.5"/>
+<text x="755" y="343" font-size="14" font-weight="700" text-anchor="middle" fill="#f1f5f9">Implement</text>
+<text x="755" y="362" font-size="10.5" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace">implement-task-agent</text>
+<rect x="650" y="444" width="210" height="66" rx="10" fill="#2a1220" stroke="#fb7185" stroke-width="1.5"/>
+<text x="755" y="473" font-size="14" font-weight="700" text-anchor="middle" fill="#f1f5f9">Independent review</text>
+<text x="755" y="492" font-size="10.5" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace">reviewer-agent</text>
+<rect x="380" y="444" width="210" height="66" rx="10" fill="#0b2a22" stroke="#34d399" stroke-width="1.5"/>
+<text x="485" y="473" font-size="14" font-weight="700" text-anchor="middle" fill="#f1f5f9">Proof</text>
+<text x="485" y="492" font-size="10.5" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace">proof-runner · deploy-evidence</text>
+<rect x="380" y="574" width="210" height="66" rx="10" fill="#2b2110" stroke="#fbbf24" stroke-width="1.5"/>
+<text x="485" y="603" font-size="14" font-weight="700" text-anchor="middle" fill="#f1f5f9">Draft PR / MR</text>
+<text x="485" y="622" font-size="10.5" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace">create-pr · evidence attached</text>
+<text x="36" y="686" font-size="11" font-weight="700" fill="#f1f5f9">Legend</text>
+<rect x="96" y="676" width="16" height="12" rx="3" fill="#2a1220" stroke="#fb7185" stroke-width="1.3"/>
+<text x="118" y="686" font-size="11" fill="#94a3b8">Hook / gate</text>
+<rect x="225" y="676" width="16" height="12" rx="3" fill="#1a1d44" stroke="#818cf8" stroke-width="1.3"/>
+<text x="247" y="686" font-size="11" fill="#94a3b8">Agent</text>
+<rect x="312" y="676" width="16" height="12" rx="3" fill="#0b2733" stroke="#22d3ee" stroke-width="1.3"/>
+<text x="334" y="686" font-size="11" fill="#94a3b8">User-facing</text>
+<rect x="441" y="676" width="16" height="12" rx="3" fill="#0b2a22" stroke="#34d399" stroke-width="1.3"/>
+<text x="463" y="686" font-size="11" fill="#94a3b8">Evidence</text>
+<rect x="549" y="676" width="16" height="12" rx="3" fill="#2b2110" stroke="#fbbf24" stroke-width="1.3"/>
+<text x="571" y="686" font-size="11" fill="#94a3b8">Delivery</text>
+<rect x="657" y="676" width="16" height="12" rx="3" fill="#151c2d" stroke="#64748b" stroke-width="1.3"/>
+<text x="679" y="686" font-size="11" fill="#94a3b8">Context</text>
+<text x="924" y="712" font-size="10" text-anchor="end" fill="#8b98b5">Explicit instructions always win · works with any tracker or none</text>
+</svg>

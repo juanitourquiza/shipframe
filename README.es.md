@@ -1,11 +1,6 @@
 # ShipFrame — flujos de trabajo con IA para equipos
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/juanitourquiza/shipframe/main/docs/assets/brand/shipframe-lockup-dark.svg">
-    <img src="https://raw.githubusercontent.com/juanitourquiza/shipframe/main/docs/assets/brand/shipframe-lockup.svg" alt="ShipFrame — flujos de trabajo con IA para equipos" width="340">
-  </picture>
-</p>
+<p align="center"><img src="https://raw.githubusercontent.com/juanitourquiza/shipframe/main/docs/assets/brand/shipframe-lockup-universal.svg" alt="ShipFrame — flujos de trabajo con IA para equipos" width="340"></p>
 
 [English](README.md) · [Landing](https://shipframe.hackeruna.com/es/) · [Guía rápida](https://shipframe.hackeruna.com/es/quickstart/)
 
@@ -43,6 +38,12 @@ Requisitos: macOS, Linux o Windows (nativo con `npx` y Git for Windows, o WSL), 
 una línea usa el último tag estable; `SHIPFRAME_REF=main` (o un tag) elige otra
 revisión. Mantenlo al día con `shipframe upgrade` y revísalo con
 `shipframe doctor`. Guía completa (en inglés): [docs/install.md](docs/install.md).
+
+## Cómo encaja todo
+
+<p align="center"><img src="https://raw.githubusercontent.com/juanitourquiza/shipframe/main/docs/assets/how-it-works-light.svg" alt="Cómo encaja ShipFrame: un hook clasifica cada mensaje; el orquestador carga el contexto y delega en agentes de plan, tests primero e implementación; un revisor independiente aprueba o bloquea; se recoge evidencia real y se abre un PR borrador." width="860"></p>
+
+Un hook clasifica cada mensaje: las preguntas se responden directo y el trabajo real va al orquestador, que carga el contexto del proyecto y elige uno de 23 intents. Si el orquestador intenta editar archivos por su cuenta, un guard te pide aprobación, así los cambios pasan por los agentes: plan → tests que fallan → implementación mínima → revisión independiente → evidencia real → PR borrador.
 
 ## Pruébalo
 
