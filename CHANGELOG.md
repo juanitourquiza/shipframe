@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.4.1 — 2026-12-07
+
+### Changed
+
+- The README shows a real recorded run (Codex fixes `shipframe-demo#1` test-first and opens a draft PR with evidence) with an absolute image URL, so it also renders on the npm package page.
+- `shipframe help` and a successful `shipframe install` point to the [shipframe-demo](https://github.com/juanitourquiza/shipframe-demo) repo to try ShipFrame on a real issue.
+
 ## v1.4.0 — 2026-12-07
 
 ShipFrame now installs natively on Windows (Git Bash, no WSL required), and the prompt fast path is measured by a behavioral eval in CI.
