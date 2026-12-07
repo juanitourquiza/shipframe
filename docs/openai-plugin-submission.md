@@ -1,9 +1,9 @@
-# OpenAI Plugin Submission Packet — ShipFrame Curated Skills Plugin
+# OpenAI Plugin Submission Packet — ShipFrame Skills Plugin
 
-**Status:** Historical draft v0.4.4 packet (prepared 2026-09-08); not release metadata or evidence of a current portal submission. Existing public plugin URL was previously available for v0.4.2; do not claim a later upload until portal evidence confirms it.<br>
+**Status:** v1.5.1 update packet (prepared 2026-12-07). The public plugin URL below was published for an earlier 24-skill bundle; do not claim the v1.5.1 bundle is live until the portal confirms the upload.<br>
 **Publisher:** Juan Urquiza  
-**Prepared on:** 2026-09-08<br>
-**Scope:** Historical v0.4.4 skills-only submission packet. The repository's current local build adds a Codex CLI prompt hook, but this packet is not evidence that the existing portal artifact was updated or that hooks run in ChatGPT web.
+**Prepared on:** 2026-12-07<br>
+**Scope:** Skills-only plugin with every canonical ShipFrame skill (44) plus the advisory Codex CLI prompt hook. ChatGPT web hook execution is not claimed.
 
 This packet is intentionally conservative: do not claim that ShipFrame is official, OpenAI verified, or OpenAI endorsed. Only describe the plugin as published/available when the portal or public URL confirms that status.
 
@@ -29,7 +29,7 @@ dist/openai-plugin/shipframe/
 dist/openai-plugin/shipframe-openai-plugin.zip
 ```
 
-Validate the expanded bundle with the local Codex plugin validator:
+Validate the expanded bundle. `./tests/test-openai-plugin-build.sh` checks the manifest, icons, hook and skill count, and when the `codex` CLI is installed it also installs the bundle from a temporary local marketplace. If the Codex plugin-creator validator is installed, run it too:
 
 ```bash
 python3 ~/.codex/skills/.system/plugin-creator/scripts/validate_plugin.py dist/openai-plugin/shipframe
@@ -41,7 +41,7 @@ If the local Python environment does not have PyYAML available, run the same val
 uv run --with pyyaml python ~/.codex/skills/.system/plugin-creator/scripts/validate_plugin.py dist/openai-plugin/shipframe
 ```
 
-The historical v0.4.4 submission contained the curated skills only. The repository's current build script also copies `hooks/hooks.json` for the Codex CLI `UserPromptSubmit` hook; Codex discovers that conventional hook path, and the hook remains advisory until user trust. ChatGPT web hook execution is not claimed. The current bundle does not include MCP servers, apps, Claude hooks, or OpenCode/Claude agent files. The build writes square PNG assets for `interface.composerIcon` and `interface.logo`.
+The bundle contains every canonical skill. The build script also copies `hooks/hooks.json` for the Codex CLI `UserPromptSubmit` hook; Codex discovers that conventional hook path, and the hook remains advisory until user trust. ChatGPT web hook execution is not claimed. The current bundle does not include MCP servers, apps, Claude hooks, or OpenCode/Claude agent files. The build writes square PNG assets for `interface.composerIcon` and `interface.logo`.
 
 ### Optional local marketplace smoke test
 
@@ -66,32 +66,54 @@ codex plugin add shipframe@shipframe-local --json
 codex plugin list --json
 ```
 
-## Curated plugin skills
+## Bundled skills
 
-- `project-memory-refresh`
-- `feature-discovery`
-- `plan-expert`
-- `implement-task`
-- `code-review`
-- `create-pr`
+`scripts/build-openai-plugin.py` bundles every `skills/*/SKILL.md`, so the bundle cannot drift behind the repository. v1.5.1 ships 44:
+
+- `a11y-auditor`
+- `api-contract-review`
+- `backend-release`
 - `bug-diagnosis`
-- `release-checklist`
+- `client-copy-review`
+- `code-review`
+- `codebase-design`
+- `create-issue`
+- `create-pr`
+- `create-task`
+- `dependency-upgrade`
+- `deploy-evidence`
+- `design-expert`
+- `design-system-docs`
+- `design-system-setup`
+- `domain-modeling`
+- `e2e-verify`
+- `evidence-audit`
+- `feature-discovery`
+- `frontend-release`
+- `generate-readme`
+- `handoff`
+- `implement-task`
+- `incident-response`
+- `init-project`
+- `live-docs`
+- `mcp-debugging`
+- `memory-curator`
+- `plan-expert`
+- `planning-features`
+- `project-memory-init`
+- `project-memory-refresh`
 - `project-profile`
 - `project-release`
-- `deploy-evidence`
-- `evidence-audit`
 - `proof-runner`
-- `handoff`
-- `init-project`
-- `codebase-design`
-- `tdd`
+- `release-checklist`
 - `research`
-- `frontend-release`
-- `backend-release`
-- `a11y-auditor`
-- `client-copy-review`
-- `mcp-debugging`
-- `generate-readme`
+- `security-hardening`
+- `security-review`
+- `tdd`
+- `wiki-forge`
+- `wiki-init`
+- `wiki-query`
+- `wiki-sync`
 
 ## Plugin metadata
 
@@ -99,7 +121,7 @@ codex plugin list --json
 | --- | --- |
 | Name | `shipframe` |
 | Display name | ShipFrame |
-| Type | Skills-only curated plugin |
+| Type | Skills-only plugin |
 | Publisher | Juan Urquiza |
 | Short description | AI coding workflows for teams that plan, prove, and ship. |
 | Website | https://shipframe.hackeruna.com/ |
@@ -111,7 +133,7 @@ codex plugin list --json
 | Logo | `./assets/logo.png` |
 | No app/UI component | Yes |
 | Public plugin URL | https://chatgpt.com/plugins/plugins_6a88e6256bb48191a343d39dace5e05c |
-| Curated skill count | 24 |
+| Skill count | 44 (portal currently shows the earlier 24-skill bundle) |
 
 ## Paste-ready listing copy
 
@@ -130,7 +152,7 @@ AI coding workflows for teams that plan, prove, and ship.
 ### Long description
 
 ```text
-ShipFrame gives Codex and ChatGPT a curated set of 22 reusable AI coding workflows for disciplined software delivery: refresh project context, initialize repos, discover requirements, plan tasks, implement scoped work, run TDD, diagnose bugs, research primary sources, review code, prepare frontend/backend releases, check accessibility, debug MCP connectors, generate READMEs, collect deploy evidence, and hand off work clearly.
+ShipFrame gives Codex and ChatGPT 44 reusable AI coding workflows for disciplined software delivery: refresh project context, initialize repos, discover requirements, plan tasks, file tasks and issues in GitHub, GitLab, Jira, Linear, ClickUp or Markdown, implement scoped work, run TDD, diagnose bugs, research primary sources, review code and security, upgrade dependencies, prepare frontend/backend releases, check accessibility, document design systems, keep a Markdown project wiki in Git, generate READMEs, collect deploy evidence, and hand off work clearly.
 ```
 
 ### Publisher
@@ -427,17 +449,17 @@ Deleting or archiving external records is destructive and outside normal ShipFra
 - [ ] Confirm no public copy says “official”, “approved”, “verified”, or “OpenAI endorsed”.
 - [ ] Confirm the submitter has OpenAI Apps Management write access.
 - [ ] Confirm the publisher identity is verified as Juan Urquiza in the target OpenAI organization.
-- [x] Re-upload `dist/openai-plugin/shipframe-openai-plugin.zip` through the OpenAI plugin portal for the existing ShipFrame plugin.
-- [x] Record the exact portal status shown after upload: published / available at the public plugin URL, per Juan confirmation.
+- [ ] Re-upload `dist/openai-plugin/shipframe-openai-plugin.zip` (v1.5.1, 44 skills) through the OpenAI plugin portal for the existing ShipFrame plugin.
+- [ ] Record the exact portal status shown after upload.
 
 ## Release notes for portal
 
 ```text
-ShipFrame v0.4.4 curated ChatGPT/Codex plugin update.
+ShipFrame v1.5.1 plugin update.
 
-This update expands the existing skills-only plugin from 23 to 24 curated public ShipFrame skills by adding `proof-runner`, an optional workflow for running explicit `Verify:` commands from plans/checklists and reporting only exit-0 proof before saying steps are done.
+This update expands the existing skills-only plugin from 24 to 44 ShipFrame skills. New: security-review, security-hardening, e2e-verify, dependency-upgrade, api-contract-review, incident-response, memory-curator, project-memory-init, create-task, create-issue (GitHub/GitLab/Jira/Linear/ClickUp/Markdown trackers), design-expert, design-system-docs, design-system-setup, domain-modeling, live-docs, planning-features, and the wiki-init/wiki-query/wiki-sync/wiki-forge project-wiki workflows.
 
-The v0.4.4 bundle did not include an MCP server, app UI, hooks, external authentication, or private data access. Reviewers can run the included positive and negative test cases against a sample repository without credentials.
+The bundle includes no MCP server, app UI, external authentication, or private data access. The Codex CLI prompt hook is advisory and runs only after the user trusts it. Reviewers can run the included positive and negative test cases against a sample repository without credentials.
 ```
 
 ## Post-submit status text
@@ -445,7 +467,7 @@ The v0.4.4 bundle did not include an MCP server, app UI, hooks, external authent
 Post only after Juan completes the manual submission:
 
 ```text
-ShipFrame v0.4.4 has been uploaded for the existing ChatGPT/Codex skills-only plugin.
+ShipFrame v1.5.1 has been uploaded for the existing ChatGPT/Codex skills-only plugin.
 
 Status: Published / available at the public plugin URL
 Publisher: Juan Urquiza

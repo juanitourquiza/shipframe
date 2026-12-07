@@ -47,40 +47,11 @@ assert "UserPromptSubmit" in hooks["hooks"]
 assert "${PLUGIN_ROOT}" in hooks["hooks"]["UserPromptSubmit"][0]["hooks"][0]["command"]
 PY
 
-expected_skills=(
-  project-memory-refresh
-  feature-discovery
-  plan-expert
-  implement-task
-  code-review
-  create-pr
-  bug-diagnosis
-  release-checklist
-  project-profile
-  project-release
-  deploy-evidence
-  evidence-audit
-  proof-runner
-  handoff
-  init-project
-  codebase-design
-  tdd
-  research
-  frontend-release
-  backend-release
-  a11y-auditor
-  client-copy-review
-  mcp-debugging
-  generate-readme
-  security-review
-  security-hardening
-  e2e-verify
-  dependency-upgrade
-  api-contract-review
-  incident-response
-  memory-curator
-  project-memory-init
-)
+expected_skills=()
+while IFS= read -r skill_md; do
+  expected_skills+=("$(basename "$(dirname "$skill_md")")")
+done < <(find "$repo_root/skills" -mindepth 2 -maxdepth 2 -name SKILL.md | sort)
+[[ "${#expected_skills[@]}" -ge 44 ]]
 
 actual_count="$(find "$bundle/skills" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')"
 [[ "$actual_count" == "${#expected_skills[@]}" ]]

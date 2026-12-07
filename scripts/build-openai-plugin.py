@@ -18,40 +18,9 @@ WEBSITE = "https://shipframe.hackeruna.com/"
 REPOSITORY = "https://github.com/juanitourquiza/shipframe"
 LICENSE = "MIT"
 ICON_SIZE = 512
-CURATED_SKILLS = [
-    "project-memory-refresh",
-    "feature-discovery",
-    "plan-expert",
-    "implement-task",
-    "code-review",
-    "create-pr",
-    "bug-diagnosis",
-    "release-checklist",
-    "project-profile",
-    "project-release",
-    "deploy-evidence",
-    "evidence-audit",
-    "proof-runner",
-    "handoff",
-    "init-project",
-    "codebase-design",
-    "tdd",
-    "research",
-    "frontend-release",
-    "backend-release",
-    "a11y-auditor",
-    "client-copy-review",
-    "mcp-debugging",
-    "generate-readme",
-    "security-review",
-    "security-hardening",
-    "e2e-verify",
-    "dependency-upgrade",
-    "api-contract-review",
-    "incident-response",
-    "memory-curator",
-    "project-memory-init",
-]
+# Every canonical skill ships, so the bundle never drifts behind skills/ again.
+def curated_skills(root: Path) -> list[str]:
+    return sorted(p.parent.name for p in (root / "skills").glob("*/SKILL.md"))
 
 
 def parse_args() -> argparse.Namespace:
@@ -107,16 +76,17 @@ def manifest(version: str) -> dict[str, object]:
             "displayName": DISPLAY_NAME,
             "shortDescription": DESCRIPTION,
             "longDescription": (
-                "ShipFrame packages team-ready AI coding workflows for Codex and ChatGPT: "
-                "refresh project context, discover requirements, plan implementation work, "
-                "diagnose bugs, run TDD and accessibility workflows, review diffs, "
-                "prepare frontend/backend releases, collect deploy evidence, run explicit proof commands, "
-                "generate READMEs, and create handoffs. The Codex CLI bundle also includes an "
-                "advisory prompt fast-path hook, which runs only after the user reviews and trusts it."
+                "ShipFrame packages all of its team-ready AI coding workflows for Codex and ChatGPT: "
+                "refresh project context, discover requirements, plan implementation work, file tasks and "
+                "issues in GitHub/GitLab/Jira/Linear/ClickUp or Markdown, diagnose bugs, run TDD, security, "
+                "accessibility and dependency workflows, review diffs, prepare frontend/backend releases, "
+                "collect deploy evidence, run explicit proof commands, document design systems, keep a "
+                "Markdown project wiki in Git, generate READMEs, and create handoffs. The Codex CLI bundle "
+                "also includes an advisory prompt fast-path hook, which runs only after the user reviews and trusts it."
             ),
             "developerName": PUBLISHER,
             "category": "Productivity",
-            "capabilities": ["Skills", "Prompt routing", "Code review", "Planning", "TDD", "Accessibility", "Release evidence", "Evidence audit", "Proof runner"],
+            "capabilities": ["Skills", "Prompt routing", "Code review", "Planning", "TDD", "Security", "Accessibility", "Release evidence", "Evidence audit", "Proof runner", "Project wiki"],
             "websiteURL": WEBSITE,
             "composerIcon": "./assets/icon.png",
             "logo": "./assets/logo.png",
@@ -211,7 +181,7 @@ def build() -> tuple[Path, Path | None]:
         json.dump(manifest(read_version(root)), fh, indent=2)
         fh.write("\n")
 
-    for skill_name in CURATED_SKILLS:
+    for skill_name in curated_skills(root):
         copy_skill(root, bundle_root, skill_name)
 
     for hook_file in ("codex-prompt-router.cjs", "prompt-router-core.cjs"):
@@ -242,7 +212,7 @@ def main() -> None:
     if archive_path is not None:
         print(f"OpenAI plugin archive: {archive_path}")
     print("Bundled skills:")
-    for skill_name in CURATED_SKILLS:
+    for skill_name in curated_skills(repo_root()):
         print(f"- {skill_name}")
 
 
