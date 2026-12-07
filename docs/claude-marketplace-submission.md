@@ -5,6 +5,12 @@
 **Prepared on:** 2026-12-07  
 **Scope:** Manual submission packet for the Claude Code community plugin directory.
 
+## Why a separate directory build
+
+The Claude directory accepts command hooks and local (stdio) MCP servers only from Verified organizations. The full plugin has two command hooks (prompt router, orchestrator guard) and the local Playwright test MCP server, so the portal blocked it. `scripts/build-claude-directory-plugin.py` builds a variant without hooks, `.mcp.json`, `bin/`, or the three Playwright agents that need that MCP server. The `publish-claude-directory` release job commits it to the `claude-directory` branch on every stable tag, and the directory rescans each new commit. The full plugin stays available through the repository marketplace (`/plugin marketplace add juanitourquiza/shipframe`).
+
+To ship hooks through the directory later, request Verified status: Submissions → Help and appeals → Request verified (needs a paid plan and a proven domain).
+
 Avoid any public wording that presents ShipFrame as official, accepted, approved, or Anthropic verified. Update the status to **Submitted / pending review** only after the form submission is complete.
 
 ## Product details
@@ -17,7 +23,8 @@ Avoid any public wording that presents ShipFrame as official, accepted, approved
 | Landing page | https://shipframe.hackeruna.com/ |
 | Works with | Claude Code |
 | License | MIT |
-| Ships | 44 skills, 14 agents, an advisory prompt fast-path hook, an orchestrator guard hook, and the optional Playwright test MCP server (no ClickUp or other account-bound MCP by default) |
+| Directory source | Repository `juanitourquiza/shipframe`, branch `claude-directory` (plugin at the branch root) |
+| Ships (directory build) | 44 skills and 11 agents. No hooks, no local MCP server, no `bin/` |
 
 ## Paste-ready submission copy
 
@@ -87,7 +94,7 @@ After install, reload plugins if Claude Code prompts for it:
 ## Submission checklist
 
 - [x] Public repository and v1.6.0 GitHub release are available.
-- [x] `claude plugin validate .` passes (one expected warning: the root `CLAUDE.md` is contributor context, not plugin context).
+- [x] `claude plugin validate dist/claude-directory --profile directory --strict` finds nothing to report.
 - [x] No public copy claims "official" or "Anthropic verified".
 - [ ] Form submitted by Juan.
 - [ ] Status in this file updated to "Submitted / pending review".
