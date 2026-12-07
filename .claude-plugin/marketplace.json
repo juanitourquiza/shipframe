@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "AI coding workflows for teams that plan, prove, and ship.",
-    "version": "1.5.1"
+    "version": "1.6.0"
   },
   "plugins": [
     {
@@ -15,7 +15,7 @@
         "repo": "juanitourquiza/shipframe"
       },
       "description": "Skills, agents, release evidence, and project profiles for disciplined AI-assisted software delivery.",
-      "version": "1.5.1",
+      "version": "1.6.0",
       "author": {
         "name": "Juan Urquiza"
       },

@@ -1,6 +1,6 @@
 # OpenAI Plugin Submission Packet — ShipFrame Skills Plugin
 
-**Status:** v1.5.1 update packet (prepared 2026-12-07). The public plugin URL below was published for an earlier 24-skill bundle; do not claim the v1.5.1 bundle is live until the portal confirms the upload.<br>
+**Status:** v1.6.0 update packet (prepared 2026-12-07). The public plugin URL below was published for an earlier 24-skill bundle; do not claim the v1.6.0 bundle is live until the portal confirms the upload.<br>
 **Publisher:** Juan Urquiza  
 **Prepared on:** 2026-12-07<br>
 **Scope:** Skills-only plugin with every canonical ShipFrame skill (44) plus the advisory Codex CLI prompt hook. ChatGPT web hook execution is not claimed.
@@ -68,7 +68,7 @@ codex plugin list --json
 
 ## Bundled skills
 
-`scripts/build-openai-plugin.py` bundles every `skills/*/SKILL.md`, so the bundle cannot drift behind the repository. v1.5.1 ships 44:
+`scripts/build-openai-plugin.py` bundles every `skills/*/SKILL.md`, so the bundle cannot drift behind the repository. v1.6.0 ships 44:
 
 - `a11y-auditor`
 - `api-contract-review`
@@ -449,13 +449,13 @@ Deleting or archiving external records is destructive and outside normal ShipFra
 - [ ] Confirm no public copy says “official”, “approved”, “verified”, or “OpenAI endorsed”.
 - [ ] Confirm the submitter has OpenAI Apps Management write access.
 - [ ] Confirm the publisher identity is verified as Juan Urquiza in the target OpenAI organization.
-- [ ] Re-upload `dist/openai-plugin/shipframe-openai-plugin.zip` (v1.5.1, 44 skills) through the OpenAI plugin portal for the existing ShipFrame plugin.
+- [ ] Re-upload `dist/openai-plugin/shipframe-openai-plugin.zip` (v1.6.0, 44 skills) through the OpenAI plugin portal for the existing ShipFrame plugin.
 - [ ] Record the exact portal status shown after upload.
 
 ## Release notes for portal
 
 ```text
-ShipFrame v1.5.1 plugin update.
+ShipFrame v1.6.0 plugin update.
 
 This update expands the existing skills-only plugin from 24 to 44 ShipFrame skills. New: security-review, security-hardening, e2e-verify, dependency-upgrade, api-contract-review, incident-response, memory-curator, project-memory-init, create-task, create-issue (GitHub/GitLab/Jira/Linear/ClickUp/Markdown trackers), design-expert, design-system-docs, design-system-setup, domain-modeling, live-docs, planning-features, and the wiki-init/wiki-query/wiki-sync/wiki-forge project-wiki workflows.
 
@@ -467,7 +467,7 @@ The bundle includes no MCP server, app UI, external authentication, or private d
 Post only after Juan completes the manual submission:
 
 ```text
-ShipFrame v1.5.1 has been uploaded for the existing ChatGPT/Codex skills-only plugin.
+ShipFrame v1.6.0 has been uploaded for the existing ChatGPT/Codex skills-only plugin.
 
 Status: Published / available at the public plugin URL
 Publisher: Juan Urquiza
