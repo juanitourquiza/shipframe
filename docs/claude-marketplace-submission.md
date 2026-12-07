@@ -1,4 +1,4 @@
-# Claude Plugin Directory Submission Packet — ShipFrame v1.5.1
+# Claude Plugin Directory Submission Packet — ShipFrame v1.6.0
 
 **Status:** Ready for submission (prepared 2026-12-07). Not evidence of submission or acceptance. The earlier v0.4.1 packet was never submitted.
 **Owner:** Juan Urquiza  
@@ -13,7 +13,7 @@ Avoid any public wording that presents ShipFrame as official, accepted, approved
 | --- | --- |
 | Name | ShipFrame |
 | Public repo | https://github.com/juanitourquiza/shipframe |
-| GitHub release | v1.5.1 — https://github.com/juanitourquiza/shipframe/releases/tag/v1.5.1 |
+| GitHub release | v1.6.0 — https://github.com/juanitourquiza/shipframe/releases/tag/v1.6.0 |
 | Landing page | https://shipframe.hackeruna.com/ |
 | Works with | Claude Code |
 | License | MIT |
@@ -60,7 +60,7 @@ https://github.com/juanitourquiza/shipframe
 ### Release URL
 
 ```text
-https://github.com/juanitourquiza/shipframe/releases/tag/v1.5.1
+https://github.com/juanitourquiza/shipframe/releases/tag/v1.6.0
 ```
 
 ### Landing URL
@@ -86,7 +86,7 @@ After install, reload plugins if Claude Code prompts for it:
 
 ## Submission checklist
 
-- [x] Public repository and v1.5.1 GitHub release are available.
+- [x] Public repository and v1.6.0 GitHub release are available.
 - [x] `claude plugin validate .` passes (one expected warning: the root `CLAUDE.md` is contributor context, not plugin context).
 - [x] No public copy claims "official" or "Anthropic verified".
 - [ ] Form submitted by Juan.
@@ -99,7 +99,7 @@ Verified from the ShipFrame repository root on 2026-12-07:
 | Check | Result |
 | --- | --- |
 | `claude plugin validate .` | Passed with 1 expected warning (root `CLAUDE.md`) |
-| Latest GitHub release | `v1.5.1` |
+| Latest GitHub release | `v1.6.0` |
 
 ## Manual submission notes
 
@@ -139,7 +139,7 @@ Optional full installer regression gate:
 
 ```bash
 curl -I -L https://github.com/juanitourquiza/shipframe
-curl -I -L https://github.com/juanitourquiza/shipframe/releases/tag/v1.5.1
+curl -I -L https://github.com/juanitourquiza/shipframe/releases/tag/v1.6.0
 curl -I -L https://shipframe.hackeruna.com/
 ```
 
