@@ -1,7 +1,7 @@
 ---
 name: mcp-debugging
 description: Diagnose MCP connector failures by separating stored connection state from live upstream tool evidence.
-allowed-tools: Read Glob Grep Bash
+allowed-tools: Read Glob Grep
 argument-hint: '[--connector <name>]'
 effort: medium
 ---

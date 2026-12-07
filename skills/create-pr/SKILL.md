@@ -2,7 +2,6 @@
 name: create-pr
 description: Create a Draft GitHub PR or GitLab MR from git diff, commits, CODEOWNERS, and the ShipFrame PR template.
 argument-hint: '[--base <branch>] [--ticket-id <id or URL>] [--tracker <github|gitlab|jira|linear|clickup|none>] [--provider <auto|github|gitlab>] [--auto]'
-allowed-tools: Bash AskUserQuestion mcp__github__create_pull_request mcp__github__list_branches
 effort: low
 ---
 

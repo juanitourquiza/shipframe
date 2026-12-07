@@ -1,7 +1,6 @@
 ---
 name: planning-features
 description: Run feature discovery and plan-expert together for a new feature, producing ticket and subtask structure.
-allowed-tools: AskUserQuestion mcp__clickup__clickup_get_task mcp__clickup__clickup_create_task mcp__clickup__clickup_get_workspace_hierarchy TaskCreate TaskUpdate Skill
 effort: high
 ---
 

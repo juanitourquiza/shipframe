@@ -1,7 +1,7 @@
 ---
 name: design-expert
 description: Scan a UI project for theme, colors, typography, spacing, and component patterns, then generate DESIGN.md.
-allowed-tools: Glob Read Grep Write AskUserQuestion
+allowed-tools: Glob Read Grep
 effort: medium
 ---
 

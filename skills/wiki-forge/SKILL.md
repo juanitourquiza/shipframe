@@ -1,7 +1,7 @@
 ---
 name: wiki-forge
 description: Convert documents into an interconnected LLM wiki using the Karpathy wiki pattern and project conventions.
-allowed-tools: Read Write Edit Glob Bash AskUserQuestion
+allowed-tools: Read Glob
 effort: high
 ---
 

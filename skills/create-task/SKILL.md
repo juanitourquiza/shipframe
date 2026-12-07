@@ -2,7 +2,7 @@
 name: create-task
 description: Create a task in the team's tracker (GitHub Issues, GitLab, Jira, Linear, ClickUp, or local Markdown) from raw input, typed as US, BUG, IMP, TASK, or SPIKE.
 argument-hint: '[--input "<raw description>" | --type <US|BUG|IMP|TASK|SPIKE>] [--tracker <github|gitlab|jira|linear|clickup|none>]'
-allowed-tools: Read Bash AskUserQuestion mcp__clickup__clickup_get_workspace_hierarchy mcp__clickup__clickup_create_task mcp__github__issue_write
+allowed-tools: Read
 effort: medium
 ---
 

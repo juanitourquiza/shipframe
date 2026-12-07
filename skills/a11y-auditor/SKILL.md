@@ -2,7 +2,7 @@
 name: a11y-auditor
 description: Audit code, components, or screenshots for WCAG 2.2 accessibility barriers across web and mobile projects.
 argument-hint: '[--level <A|AA|AAA>]'
-allowed-tools: Read Grep Glob Bash
+allowed-tools: Read Grep Glob
 effort: high
 ---
 

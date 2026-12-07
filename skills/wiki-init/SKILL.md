@@ -1,7 +1,7 @@
 ---
 name: wiki-init
 description: Initialize a new project wiki vault with WIKI.md, index, conventions, sync config, and starter structure.
-allowed-tools: Read Glob Write Edit Bash AskUserQuestion
+allowed-tools: Read Glob
 effort: high
 ---
 

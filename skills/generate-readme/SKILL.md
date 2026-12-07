@@ -1,7 +1,7 @@
 ---
 name: generate-readme
 description: Generate or refresh a team-ready README by scanning stack, purpose, commands, and project conventions.
-allowed-tools: AskUserQuestion Glob Read Grep Write
+allowed-tools: Glob Read Grep
 effort: medium
 ---
 

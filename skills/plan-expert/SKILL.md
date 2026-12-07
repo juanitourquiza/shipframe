@@ -2,7 +2,7 @@
 name: plan-expert
 description: Plan a ticket or task into ordered subtasks with context, acceptance criteria, out-of-scope, and done definition.
 argument-hint: '[--ticket-id <id or URL>] [--description "<text>"] [--tracker <github|gitlab|jira|linear|clickup|none>]'
-allowed-tools: Read Grep Glob Write Bash AskUserQuestion mcp__clickup__clickup_get_task mcp__clickup__clickup_create_task mcp__clickup__clickup_get_workspace_hierarchy mcp__github__issue_read mcp__github__issue_write TaskCreate TaskUpdate Skill
+allowed-tools: Read Grep Glob
 effort: medium
 ---
 

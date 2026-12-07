@@ -1,7 +1,7 @@
 ---
 name: release-checklist
 description: Build a project-aware release checklist before merge, deploy, publication, or versioned release.
-allowed-tools: Read Glob Grep Bash
+allowed-tools: Read Glob Grep
 argument-hint: '[--target <frontend|backend|full-stack|library|docs>]'
 effort: medium
 ---

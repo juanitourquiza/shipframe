@@ -2,7 +2,7 @@
 name: implement-task
 description: Implement a scoped task end-to-end by reading context, planning files, changing code, verifying, committing, and preparing PR/MR.
 argument-hint: '[--ticket-id <id or URL>] [--description "<text>"]'
-allowed-tools: Glob Read Grep Write Edit Bash AskUserQuestion mcp__clickup__clickup_get_task mcp__github__create_pull_request TaskCreate TaskUpdate
+allowed-tools: Glob Read Grep
 effort: high
 ---
 

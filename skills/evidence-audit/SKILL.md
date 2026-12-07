@@ -2,7 +2,7 @@
 name: evidence-audit
 description: Audit reports, handoffs, or replies and classify delivery claims by evidence strength.
 argument-hint: '[--text "<report>"] [--file <path>]'
-allowed-tools: Read Grep Glob Bash
+allowed-tools: Read Grep Glob
 effort: medium
 ---
 

@@ -1,7 +1,7 @@
 ---
 name: wiki-sync
 description: Sync the project wiki with source changes since origin/main, updating docs and the wiki operation log.
-allowed-tools: Read Write Edit Bash
+allowed-tools: Read
 effort: medium
 ---
 

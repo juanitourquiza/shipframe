@@ -2,7 +2,7 @@
 name: create-issue
 description: Triage a bug, collect reproduction details, and file it in the team's tracker (GitHub Issues, GitLab, Jira, Linear, ClickUp, or local Markdown).
 argument-hint: '[--title "<issue title>" | --description "<initial issue description>"] [--tracker <github|gitlab|jira|linear|clickup|none>]'
-allowed-tools: Read Write Bash AskUserQuestion mcp__clickup__clickup_get_workspace_hierarchy mcp__clickup__clickup_create_task mcp__github__issue_write
+allowed-tools: Read
 effort: medium
 ---
 

@@ -2,7 +2,6 @@
 name: feature-discovery
 description: Gather requirements for a new feature through structured questions and produce a ticket-ready specification.
 argument-hint: '[--description "<initial feature idea>"]'
-allowed-tools: AskUserQuestion mcp__clickup__clickup_get_workspace_hierarchy mcp__clickup__clickup_create_task TaskCreate Skill
 effort: medium
 ---
 

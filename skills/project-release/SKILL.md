@@ -1,7 +1,7 @@
 ---
 name: project-release
 description: Orchestrate a generic release by loading project profile rules, running checks, and collecting deploy evidence.
-allowed-tools: Read Glob Grep Bash Skill
+allowed-tools: Read Glob Grep
 argument-hint: '[--target <frontend|backend|full-stack|library|docs>] [--environment <name>]'
 effort: high
 ---

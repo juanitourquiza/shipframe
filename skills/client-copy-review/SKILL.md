@@ -1,7 +1,7 @@
 ---
 name: client-copy-review
 description: Review product copy, i18n, email, and landing text for clarity, approvals, and implementation-safe wording.
-allowed-tools: Read Glob Grep Bash
+allowed-tools: Read Glob Grep
 argument-hint: '[--language <en|es|both>]'
 effort: medium
 ---

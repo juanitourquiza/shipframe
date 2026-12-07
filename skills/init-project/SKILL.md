@@ -1,7 +1,7 @@
 ---
 name: init-project
 description: Scan a new or unfamiliar repo and generate AGENTS.md with stack, commands, structure, and agent context.
-allowed-tools: Glob Read Grep Write
+allowed-tools: Glob Read Grep
 effort: medium
 ---
 

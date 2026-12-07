@@ -1,7 +1,7 @@
 ---
 name: project-memory-init
 description: Set up a minimal, opt-in Git-backed project memory with a reviewed GitHub Draft PR.
-allowed-tools: Read Glob Grep Bash Write Edit AskUserQuestion
+allowed-tools: Read Glob Grep
 effort: high
 ---
 
@@ -14,7 +14,7 @@ Create a small, curated Markdown memory in the active project repo. This complem
 ## Flow
 
 1. Confirm the current directory is inside the intended Git repository. Read its `AGENTS.md`, `WIKI.md`, README, and `git status`; do not assume the current directory or repo name.
-2. Resolve this invoked skill's installed directory, read its `scripts/project-memory-state.sh`, and run it with `bash ... status <repo-root>`. State lives in the repository's local `.git/config` (shared by linked worktrees), never in committed project files or global Git config.
+2. Read the local state with `git -C <repo-root> config --local --get shipframe.memory.setup` (empty means `unconfigured`); otherwise it is `enabled` or `declined`. Record a choice with `git -C <repo-root> config --local --replace-all shipframe.memory.setup <declined|enabled>` and clear it with `git -C <repo-root> config --local --unset-all shipframe.memory.setup`. State lives in the repository's local `.git/config` (shared by linked worktrees), never in committed project files or global Git config.
 3. If state is `declined` and the user did not explicitly ask to set up memory now, explain that setup was declined and stop. An explicit later request may reconsider. If state is `enabled`, do not initialize again; report the active index and continue with `project-memory-refresh`, unless the user explicitly requested GitHub publication, in which case skip scaffold creation and continue to the publication checks below.
 4. If not already enabled or declined, ask whether to create project memory. “No” records `decline` and ends without changing project files. “Yes” authorizes only a local, curated Markdown scaffold and future local updates; it does **not** authorize GitHub publication.
 5. Inspect existing `.shipframe/memory/` and related docs. Never overwrite, rename, or delete existing files. If an index is already present but state is unset, ask whether to adopt it; do not duplicate it.

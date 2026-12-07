@@ -1,7 +1,7 @@
 ---
 name: project-profile
 description: Read project-specific workflow rules before releases, deploys, onboarding, or custom repository conventions.
-allowed-tools: Read Glob Grep Bash
+allowed-tools: Read Glob Grep
 effort: low
 ---
 

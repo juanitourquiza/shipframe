@@ -2,7 +2,7 @@
 name: proof-runner
 description: Run explicit Verify commands from plans/checklists and report only passing proof.
 argument-hint: '[--file <path>] [--dry-run] [--yes]'
-allowed-tools: Read Grep Bash AskUserQuestion
+allowed-tools: Read Grep
 effort: medium
 ---
 

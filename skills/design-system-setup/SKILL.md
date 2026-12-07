@@ -1,7 +1,7 @@
 ---
 name: design-system-setup
 description: Set up design-system documentation by running design-expert, design-system-docs, and planning execution subtasks.
-allowed-tools: Glob Read Grep Write Bash AskUserQuestion mcp__clickup__clickup_get_workspace_hierarchy mcp__clickup__clickup_get_task mcp__clickup__clickup_create_task TaskCreate TaskUpdate
+allowed-tools: Glob Read Grep
 effort: high
 ---
 

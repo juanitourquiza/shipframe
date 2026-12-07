@@ -7,8 +7,9 @@ evidence.
 
 This branch is generated from https://github.com/juanitourquiza/shipframe by
 `scripts/build-claude-directory-plugin.py` on every release. It leaves out the
-prompt-routing hooks and the local Playwright MCP server, which the Claude
-directory accepts only from verified organizations. For the full plugin:
+prompt-routing hooks, the local Playwright MCP server, bundled scripts and
+pre-approved tools beyond Read/Grep/Glob/LS, which the Claude directory accepts
+only from verified organizations. For the full plugin:
 
 ```
 /plugin marketplace add juanitourquiza/shipframe

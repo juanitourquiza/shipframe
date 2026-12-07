@@ -2,7 +2,7 @@
 name: code-review
 description: Review changed code before commit or PR with strict quality, structural, security, performance, and test coverage gates.
 argument-hint: '[--base-branch <branch>]'
-allowed-tools: Read Grep Glob Bash
+allowed-tools: Read Grep Glob
 effort: high
 ---
 

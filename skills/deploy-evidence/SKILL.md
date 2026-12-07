@@ -1,7 +1,7 @@
 ---
 name: deploy-evidence
 description: Collect concrete deploy or release proof before saying a publish, release, or deployment is complete.
-allowed-tools: Read Glob Grep Bash
+allowed-tools: Read Glob Grep
 argument-hint: '[--environment <name>] [--url <url>]'
 effort: medium
 ---

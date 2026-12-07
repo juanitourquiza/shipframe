@@ -1,7 +1,7 @@
 ---
 name: design-system-docs
 description: Audit design system docs in Markdown or Storybook and propose concrete documentation or Storybook improvements.
-allowed-tools: Glob Read Grep Bash
+allowed-tools: Glob Read Grep
 effort: medium
 ---
 
