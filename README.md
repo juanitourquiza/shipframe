@@ -1,6 +1,11 @@
 # ShipFrame — AI Coding Workflows for Teams
 
-<p align="center"><img src="https://shipframe.hackeruna.com/brand/shipframe-lockup.svg" alt="ShipFrame — AI coding workflows for teams" width="308"></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/juanitourquiza/shipframe/main/docs/assets/brand/shipframe-lockup-dark.svg">
+    <img src="https://raw.githubusercontent.com/juanitourquiza/shipframe/main/docs/assets/brand/shipframe-lockup.svg" alt="ShipFrame — AI coding workflows for teams" width="340">
+  </picture>
+</p>
 
 <p align="center"><a href="#quickstart">Quickstart</a> · <a href="https://shipframe.hackeruna.com/?utm_source=github&utm_medium=readme&utm_campaign=hero#demo">30-second demo</a> · <a href="docs/skills.md">Skills</a> · <a href="docs/agents.md">Supported agents</a> · <a href="README.es.md">Español</a> · <a href="CHANGELOG.md">Changelog</a></p>
 <p align="center"><a href="https://github.com/juanitourquiza/shipframe/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/juanitourquiza/shipframe?style=social"></a> <a href="https://github.com/juanitourquiza/shipframe/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/juanitourquiza/shipframe/actions/workflows/ci.yml/badge.svg"></a> <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-blue"></a></p>
@@ -103,7 +108,7 @@ The full routing table for all 23 intents is in [docs/workflows.md](docs/workflo
 - [Skills catalog](docs/skills.md) · [Workflows and routing](docs/workflows.md) · [Prompt router evals](docs/evals.md)
 - [Task trackers](docs/trackers.md) · [Project profiles](docs/project-profiles.md) · [Technology packs](docs/project-packs.md)
 - [AI PR/MR reviewer](docs/pr-review.md)
-- [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
+- [Brand and logo](docs/brand.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
 - [Documentación en español](README.es.md) · [Website](https://shipframe.hackeruna.com/?utm_source=github&utm_medium=readme&utm_campaign=docs)
 
 If ShipFrame saves you time, `shipframe star` (or the button above) helps other

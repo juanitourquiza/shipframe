@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="ShipFrame">
+  <title>ShipFrame</title>
+  <defs>
+    <linearGradient id="sf-bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#818cf8"/><stop offset=".55" stop-color="#6366f1"/><stop offset="1" stop-color="#22d3ee"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#sf-bg)"/>
+  <g stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M13 22v-6a3 3 0 0 1 3-3h6M42 13h6a3 3 0 0 1 3 3v6M51 42v6a3 3 0 0 1-3 3h-6M22 51h-6a3 3 0 0 1-3-3v-6"/>
+  </g>
+  <path d="M33.5 17.5 45 38H33.5z" fill="#fff"/>
+  <path d="M30 23.5V38h-9.5z" fill="#fff" fill-opacity=".72"/>
+  <path d="M19 41.5h26l-3.6 4.8a2 2 0 0 1-1.6.8H24.2a2 2 0 0 1-1.6-.8z" fill="#fff"/>
+</svg>
