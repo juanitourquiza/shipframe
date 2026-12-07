@@ -130,6 +130,8 @@ jobs:
           readme_url="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${TAG}/README.md"
           tarball_sha="$(curl -fsSL "$tarball_url" | sha256sum | cut -d' ' -f1)"
           readme_sha="$(curl -fsSL "$readme_url" | sha256sum | cut -d' ' -f1)"
+          # Let git push with SUITE_BUMP_TOKEN (gh is the credential helper).
+          gh auth setup-git
           gh repo clone "${GITHUB_REPOSITORY_OWNER}/homebrew-shipframe" tap -- --depth 1
           cd tap
           branch="bump/shipframe-${version}"
@@ -171,6 +173,8 @@ jobs:
             exit 0
           fi
           version="${TAG#v}"
+          # Let git push with SUITE_BUMP_TOKEN (gh is the credential helper).
+          gh auth setup-git
           gh repo clone "${GITHUB_REPOSITORY_OWNER}/landing-shipframe" landing -- --depth 1
           cd landing
           branch="chore/report-version-${version}"
