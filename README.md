@@ -38,7 +38,8 @@ brew tap juanitourquiza/shipframe && brew install shipframe && shipframe install
 curl -fsSL https://raw.githubusercontent.com/juanitourquiza/shipframe/main/install.sh | bash
 ```
 
-Requirements: macOS or Linux (Windows via WSL), Node.js 18+, Git. Keep it
+Requirements: macOS, Linux, or Windows (native via `npx` with Git for Windows,
+or WSL), Node.js 18+, Git. Keep it
 current with `shipframe upgrade`; check it with `shipframe doctor`. Every option
 is in the [installation guide](docs/install.md).
 

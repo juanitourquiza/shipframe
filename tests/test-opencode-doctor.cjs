@@ -36,6 +36,13 @@ try {
   const configs = findConfigPaths({ home: path.join(tmp, 'home'), cwd: tmp, env: { OPENCODE_CONFIG: custom } });
   assert.ok(configs.includes(custom));
 
+  // Native Windows fallback: a marked copy is managed; an unmarked directory is not.
+  const copied = path.join(tmp, 'copied-router');
+  fs.cpSync(source, copied, { recursive: true });
+  assert.equal(diagnose({ installPath: copied, sourcePath: source }).state, 'invalid');
+  fs.writeFileSync(path.join(copied, '.shipframe-copy'), `${source}\n`);
+  assert.equal(diagnose({ installPath: copied, sourcePath: source }).state, 'ready');
+
   fs.unlinkSync(path.join(source, 'index.ts'));
   assert.equal(diagnose({ installPath: install, sourcePath: source }).state, 'invalid');
   console.log('OpenCode environment doctor tests passed');

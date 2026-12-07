@@ -56,3 +56,57 @@ jobs:
         run: bash tests/test-pr-review-platform.sh
       - name: Test project-memory contract and state
         run: bash tests/test-project-memory-contract.sh && bash tests/test-project-memory-state.sh
+
+  # Native Windows through Git Bash (no WSL). The smoke step runs from
+  # PowerShell, the way Windows users invoke `npx shipframe`.
+  windows:
+    runs-on: windows-latest
+    steps:
+      - name: Keep LF line endings (bash cannot run CRLF scripts)
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Test npm/npx entry point
+        shell: bash
+        run: node tests/test-npm-cli.js
+      - name: Stub the codex CLI
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/fakebin"
+          printf '#!/usr/bin/env bash\nexit 0\n' > "$RUNNER_TEMP/fakebin/codex"
+          chmod +x "$RUNNER_TEMP/fakebin/codex"
+          echo "$RUNNER_TEMP/fakebin" >> "$GITHUB_PATH"
+      - name: Smoke install --agents and --codex from PowerShell
+        shell: pwsh
+        env:
+          CI: 'true'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:RUNNER_TEMP 'sf-home'
+          $proj = Join-Path $env:RUNNER_TEMP 'sf-project'
+          New-Item -ItemType Directory -Force -Path $root, $proj | Out-Null
+          $env:USERPROFILE = $root
+          $env:HOME = $root
+          $cli = Join-Path $env:GITHUB_WORKSPACE 'bin/shipframe.js'
+          function Invoke-ShipFrame { node $cli @args; if ($LASTEXITCODE -ne 0) { throw "shipframe $args failed ($LASTEXITCODE)" } }
+          Push-Location $proj
+          Invoke-ShipFrame install --agents
+          Invoke-ShipFrame install --codex
+          foreach ($p in @('.agents\skills\code-review\SKILL.md', '.codex\skills\code-review\SKILL.md')) {
+            if (-not (Test-Path (Join-Path $root $p))) { throw "missing $p" }
+          }
+          if (-not (Select-String -Quiet -Path (Join-Path $proj 'AGENTS.md') -Pattern 'BEGIN shipframe')) { throw 'AGENTS.md block missing' }
+          if (-not (Select-String -Quiet -Path (Join-Path $root '.codex\AGENTS.md') -Pattern 'BEGIN shipframe')) { throw 'Codex AGENTS.md block missing' }
+          $current = Get-Item (Join-Path $root '.local\share\shipframe\releases\current')
+          if ($current.LinkType -ne 'Junction') { throw "releases/current should be a junction, got '$($current.LinkType)'" }
+          Get-Item (Join-Path $root '.agents\skills\code-review') | Format-List FullName, LinkType, Target
+          Invoke-ShipFrame upgrade
+          Invoke-ShipFrame doctor --codex
+          Invoke-ShipFrame uninstall --codex --yes
+          Invoke-ShipFrame uninstall --agents --yes
+          if (Test-Path (Join-Path $root '.codex\skills\code-review')) { throw 'codex skill not removed' }
+          if (Test-Path (Join-Path $root '.agents\skills\code-review')) { throw 'agents skill not removed' }
+          if (Select-String -Quiet -Path (Join-Path $proj 'AGENTS.md') -Pattern 'BEGIN shipframe') { throw 'AGENTS.md block not removed' }
+          Pop-Location

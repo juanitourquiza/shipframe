@@ -92,7 +92,10 @@ function diagnose({ installPath, sourcePath, configPaths = [], inlineConfig }) {
     if (error.code === 'ENOENT') return { state: 'absent' };
     return { state: 'invalid', detail: error.message };
   }
-  if (!stat.isSymbolicLink()) return { state: 'invalid', detail: 'plugin path is not a managed symlink' };
+  // install.sh copies instead of linking on native Windows without symlink
+  // permission, and marks the copy with .shipframe-copy.
+  const isCopy = stat.isDirectory() && fs.existsSync(path.join(installPath, '.shipframe-copy'));
+  if (!stat.isSymbolicLink() && !isCopy) return { state: 'invalid', detail: 'plugin path is not a managed symlink' };
 
   let installedRealPath;
   let expectedRealPath;
@@ -121,7 +124,7 @@ function diagnose({ installPath, sourcePath, configPaths = [], inlineConfig }) {
   }
 
   const config = disabledByConfigs(configPaths, inlineConfig);
-  const source = installedRealPath === expectedRealPath ? 'repo' : 'external';
+  const source = isCopy || installedRealPath === expectedRealPath ? 'repo' : 'external';
   if (config.errors.length) return { state: 'config-unknown', configErrors: config.errors, source };
   if (config.disabled) return { state: 'disabled', configErrors: config.errors, source };
   return { state: 'ready', source };

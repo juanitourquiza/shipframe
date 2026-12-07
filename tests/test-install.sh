@@ -419,6 +419,38 @@ HOME="$AG_HOME" XDG_STATE_HOME="$AG_STATE" "$ROOT/install.sh" --uninstall --agen
 grep -Fq 'Keep me.' "$AG_PROJ/AGENTS.md"
 [ ! -e "$AG_HOME/.agents/skills/code-review" ]
 
+# Native Windows (Git Bash) without symlink permission: simulate MINGW uname and
+# a failing ln, and expect marked copies that upgrade refreshes and uninstall removes.
+WIN_BIN="$TMP/win-bin"; WIN_HOME="$TMP/win-home"; WIN_STATE="$TMP/win-state"
+mkdir -p "$WIN_BIN" "$WIN_HOME"
+printf '#!/usr/bin/env bash\necho MINGW64_NT-10.0-19045\n' > "$WIN_BIN/uname"
+printf '#!/usr/bin/env bash\necho "ln: Operation not permitted" >&2\nexit 1\n' > "$WIN_BIN/ln"
+chmod +x "$WIN_BIN/uname" "$WIN_BIN/ln"
+win_run() { CI=true HOME="$WIN_HOME" XDG_STATE_HOME="$WIN_STATE" PATH="$WIN_BIN:$PATH" "$ROOT/install.sh" "$@" </dev/null; }
+win_run --codex --project-dir "$TMP" >"$TMP/win-codex.log" 2>&1
+win_run --opencode --project-dir "$TMP" >"$TMP/win-opencode.log" 2>&1
+for d in "$WIN_HOME/.agents/skills/code-review" "$WIN_HOME/.codex/skills/code-review" "$WIN_HOME/.config/opencode/skills/code-review"; do
+  [ -d "$d" ] && [ ! -L "$d" ] && [ -f "$d/SKILL.md" ]
+  [ "$(cat "$d/.shipframe-copy")" = "$ROOT/skills/code-review" ]
+done
+[ "$(cat "$WIN_HOME/.config/opencode/plugins/shipframe-prompt-router/.shipframe-copy")" = "$ROOT/opencode" ]
+grep -Fq '  copy code-review' "$TMP/win-codex.log"
+node -e "const m=require(process.argv[1]);const a=m.installs.find(i=>i.target==='codex').artifacts;if(!a.some(x=>x.type==='copy'&&x.path.endsWith('/.agents/skills/code-review')))process.exit(1)" "$WIN_STATE/shipframe/install-state.json"
+rm "$WIN_HOME/.agents/skills/code-review/SKILL.md"
+(cd "$TMP" && CI=true HOME="$WIN_HOME" XDG_STATE_HOME="$WIN_STATE" PATH="$WIN_BIN:$PATH" "$ROOT/install.sh" upgrade </dev/null >"$TMP/win-upgrade.log" 2>&1)
+grep -Fq 'refresh code-review (copy)' "$TMP/win-upgrade.log"
+[ -f "$WIN_HOME/.agents/skills/code-review/SKILL.md" ]
+win_run --doctor --codex >"$TMP/win-doctor.log" 2>&1 || true
+grep -Fq 'Agent Skills (Codex) copies' "$TMP/win-doctor.log"
+win_run --uninstall --codex --yes --project-dir "$TMP" >"$TMP/win-uninstall.log" 2>&1
+win_run --uninstall --opencode --yes --project-dir "$TMP" >>"$TMP/win-uninstall.log" 2>&1
+[ ! -e "$WIN_HOME/.agents/skills/code-review" ] && [ ! -e "$WIN_HOME/.codex/skills/code-review" ]
+[ ! -e "$WIN_HOME/.config/opencode/skills/code-review" ] && [ ! -e "$WIN_HOME/.config/opencode/plugins/shipframe-prompt-router" ]
+# A real directory without the marker is user-owned and must survive uninstall.
+cp -R "$ROOT/skills/tdd" "$WIN_HOME/.agents/skills/tdd"
+win_run --uninstall --codex --yes --project-dir "$TMP" >>"$TMP/win-uninstall.log" 2>&1
+[ -f "$WIN_HOME/.agents/skills/tdd/SKILL.md" ]
+
 [ "$REPO_MEMORY_BEFORE" = "$(repo_memory_snapshot)" ] || { echo "Installer changed repository project-memory state" >&2; exit 1; }
 
 echo "test-install ok"

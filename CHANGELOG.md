@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Native Windows support for `npx shipframe install --claude|--codex|--opencode|--agents`
+  from PowerShell or CMD, without WSL. The npm CLI runs `install.sh` with Git for
+  Windows bash (never the WSL `System32\bash.exe` launcher; override with
+  `SHIPFRAME_BASH`), passes forward-slash paths, and points `releases/current` with
+  a directory junction. Under Git Bash the installer requests native symlinks
+  (`MSYS=winsymlinks:nativestrict`) and falls back to copies marked with
+  `.shipframe-copy` when symlinks are not permitted; upgrade and repair refresh
+  them, doctor counts them, and uninstall removes only marked copies. See the
+  Windows section in `docs/install.md`.
+- CI runs the npm CLI test and an `--agents` / `--codex` install, upgrade, doctor,
+  and uninstall smoke check on `windows-latest`.
+
 ## v1.3.1 — 2026-12-06
 
 ### Fixed

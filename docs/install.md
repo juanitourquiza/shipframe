@@ -5,7 +5,7 @@ The [README](../README.md#quickstart) has the 60-second path. This page covers e
 ## npm / npx
 
 Node.js 18+ is already required, so npm is the quickest cross-platform path
-(macOS, Linux, and Windows through WSL):
+(macOS, Linux, and Windows — natively or through WSL, see [Windows](#windows)):
 
 ```bash
 npx shipframe install --claude      # or --codex, --opencode, --agents, --all
@@ -15,6 +15,35 @@ npx shipframe@latest upgrade        # later: refresh every recorded target
 The npm CLI copies the package to `~/.local/share/shipframe/releases/<version>`
 and points a stable `current` link at it, so installed skills keep working after
 the npx cache is cleaned. `npm install -g shipframe` works too.
+
+## Windows
+
+Two options:
+
+- **Native (PowerShell or CMD).** Install [Git for Windows](https://git-scm.com/download/win)
+  and Node.js 18+, then run `npx shipframe install --claude` (or `--codex`,
+  `--opencode`, `--agents`) as on macOS/Linux. The npm CLI runs `install.sh`
+  with Git Bash, found through `git.exe` on `PATH`, the default
+  `Program Files\Git` / `%LocalAppData%\Programs\Git` locations, or
+  `bash.exe` on `PATH`. Set `SHIPFRAME_BASH` to a `bash.exe` to override it.
+  `C:\Windows\System32\bash.exe` (the WSL launcher) is never used, because it
+  would install into the WSL filesystem. Files go under `%USERPROFILE%`
+  (`.claude`, `.codex`, `.agents`, `.config\opencode`, `.local\share\shipframe`).
+- **WSL.** Run ShipFrame inside your WSL distribution exactly as on Linux. Use
+  this when your agents also run inside WSL.
+
+What is linked and what is copied on native Windows:
+
+| Path | Linked when | Otherwise |
+|---|---|---|
+| `.local\share\shipframe\releases\current` | always (directory junction; no admin or Developer Mode needed) | — |
+| Skill folders (`.agents\skills`, `.codex\skills`, `.config\opencode\skills`) and the OpenCode prompt-router plugin | Windows symlinks are allowed (Developer Mode or admin) | copied, with a `.shipframe-copy` marker |
+| Claude Code / OpenWork skills (`.claude\skills`) | — | always copied, as on every platform |
+
+Copies do not follow upgrades on their own: `npx shipframe@latest upgrade` (or
+`--repair --yes`) refreshes them, `doctor` counts them, and `uninstall` removes
+only folders carrying the marker. Do not edit a copied skill in place; your edit
+is replaced on the next upgrade.
 
 ## One-line install
 
@@ -325,7 +354,7 @@ Stable ShipFrame releases are tracked with git tags named `vX.Y.Z` (for example,
 
 ## Installation scope
 
-ShipFrame installs globally for the current macOS/Linux user, not inside the
+ShipFrame installs globally for the current macOS/Linux/Windows user, not inside the
 project where you run the command:
 
 - Claude Code: installs the `shipframe` plugin. Hooks are plugin-managed via

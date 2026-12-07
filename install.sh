@@ -285,6 +285,45 @@ MANIFEST_FILE="$STATE_DIR/install-state.json"
 SOURCE_DIR="${SHIPFRAME_SOURCE_DIR:-}"
 _USE_HTTPS_FALLBACK=false
 
+# Native Windows (Git Bash / MSYS2 / Cygwin). Symlinks there need Developer
+# Mode or admin rights, so link_dir falls back to a marked copy.
+IS_WINDOWS_BASH=false
+case "$(uname -s 2>/dev/null)" in MINGW*|MSYS*|CYGWIN*) IS_WINDOWS_BASH=true ;; esac
+COPY_MARKER=".shipframe-copy"
+LINKED_AS="link"
+if [ "$IS_WINDOWS_BASH" = true ]; then
+  # nativestrict makes ln -s create a real Windows symlink or fail, instead of
+  # silently deep-copying (MSYS default) or writing a Cygwin-only link.
+  export MSYS="${MSYS:+$MSYS }winsymlinks:nativestrict"
+  export CYGWIN="${CYGWIN:+$CYGWIN }winsymlinks:nativestrict"
+  # Keep POSIX find/sort ahead of System32's find.exe/sort.exe.
+  case "$(command -v find 2>/dev/null)" in */[Ss]ystem32/*|*/[Ww]indows/*) export PATH="/usr/bin:$PATH" ;; esac
+  # Use the POSIX form (/c/Users/...) that readlink reports, so link checks match.
+  if [ -n "$SOURCE_DIR" ] && command -v cygpath >/dev/null 2>&1; then SOURCE_DIR="$(cygpath -u "$SOURCE_DIR")"; fi
+fi
+
+# link_dir <source dir> <path>: symlink <path> to <source dir>. On native
+# Windows, when symlinks are unavailable, copy it and record the source in a
+# marker file instead. Sets LINKED_AS to "link" or "copy".
+link_dir() {
+  local src="$1" dst="$2" tmp
+  LINKED_AS="link"
+  if [ "$IS_WINDOWS_BASH" != true ]; then ln -s "$src" "$dst"; return; fi
+  if ln -s "$src" "$dst" 2>/dev/null; then return 0; fi
+  tmp="$dst.shipframe-tmp.$$"
+  rm -rf "$tmp"
+  cp -R "$src" "$tmp"
+  printf '%s\n' "$src" > "$tmp/$COPY_MARKER"
+  mv "$tmp" "$dst"
+  LINKED_AS="copy"
+}
+# is_shipframe_copy <path> [<source dir>]: <path> is a copy made by link_dir
+# (optionally: of <source dir>).
+is_shipframe_copy() {
+  [ -d "$1" ] && [ ! -L "$1" ] && [ -f "$1/$COPY_MARKER" ] || return 1
+  [ -z "${2:-}" ] || [ "$(cat "$1/$COPY_MARKER")" = "$2" ]
+}
+
 resolve_source_dir() {
   [ -n "$SOURCE_DIR" ] && return
   local src="${BASH_SOURCE[0]:-}"
@@ -374,7 +413,7 @@ const artifacts=[];
 for (const p of paths) {
   if (!fs.existsSync(p)) continue;
   const stat=fs.lstatSync(p);
-  const item={path:p, type:stat.isSymbolicLink()?'symlink':'file'};
+  const item={path:p, type:stat.isSymbolicLink()?'symlink':(stat.isDirectory()?'copy':'file')};
   if (stat.isSymbolicLink()) item.linkTarget=fs.readlinkSync(p);
   if (stat.isFile()) item.sha256=crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
   artifacts.push(item);
@@ -533,6 +572,14 @@ check_symlink_dir() {
   done < <(find "$dir" -maxdepth 1 -type l -print0 2>/dev/null)
   [ "$broken" -eq 0 ] && report_ok "$label symlinks ($total)" || report_err "$label has $broken broken symlink(s); run ./install.sh --repair --yes"
   [ "$unmanaged" -eq 0 ] || report_warn "$label has $unmanaged unmanaged symlink(s)"
+  # Native Windows without symlink permission: marked copies instead of links.
+  local copies=0 stale=0 marker
+  while IFS= read -r -d '' marker; do
+    copies=$((copies+1))
+    case "$(cat "$marker")" in "$expected_root"/*) ;; *) stale=$((stale+1));; esac
+  done < <(find "$dir" -mindepth 2 -maxdepth 2 -type f -name "$COPY_MARKER" -print0 2>/dev/null)
+  [ "$copies" -eq 0 ] || report_ok "$label copies ($copies; refreshed by shipframe upgrade)"
+  [ "$stale" -eq 0 ] || report_warn "$label has $stale copy(ies) from another ShipFrame source; run shipframe upgrade"
 }
 check_openwork_skills() {
   resolve_source_dir
@@ -689,19 +736,22 @@ link_skills() {
       if [ "$(readlink "$target")" = "$desired" ] && [ -e "$target" ]; then echo "  ok $name"; installed=$((installed+1)); continue; fi
       if [ "$mode" = "repair" ] || [ "$mode" = "install" ]; then
         [ "$mode" = "repair" ] && repaired=$((repaired+1))
-        rm "$target"; ln -s "$desired" "$target"; echo "  link $name"; installed=$((installed+1)); continue
+        rm "$target"; link_dir "$desired" "$target"; echo "  $LINKED_AS $name"; installed=$((installed+1)); continue
       fi
+    elif is_shipframe_copy "$target"; then
+      # Copies do not follow the source; refresh them on every install/upgrade/repair.
+      rm -rf "$target"; link_dir "$desired" "$target"; echo "  refresh $name ($LINKED_AS)"; installed=$((installed+1)); continue
     elif [ -e "$target" ]; then
       if [ "$mode" = "repair" ]; then
         local backup
         backup="$target.shipframe-backup-$(date +%Y%m%d%H%M%S)"
-        if [ "$YES" = true ]; then mv "$target" "$backup"; ln -s "$desired" "$target"; echo "  repair $name (moved existing to $backup)"; repaired=$((repaired+1)); installed=$((installed+1)); else echo "  dry-run repair $name (would move $target to $backup and symlink)"; skipped=$((skipped+1)); fi
+        if [ "$YES" = true ]; then mv "$target" "$backup"; link_dir "$desired" "$target"; echo "  repair $name (moved existing to $backup)"; repaired=$((repaired+1)); installed=$((installed+1)); else echo "  dry-run repair $name (would move $target to $backup and symlink)"; skipped=$((skipped+1)); fi
       else
         echo "  skip $name (real directory at $target — run --repair --yes to back up and re-link)"; skipped=$((skipped+1))
       fi
       continue
     else
-      ln -s "$desired" "$target"; echo "  link $name"; installed=$((installed+1)); continue
+      link_dir "$desired" "$target"; echo "  $LINKED_AS $name"; installed=$((installed+1)); continue
     fi
   done
   echo "  Linked  : $installed"; [ "$repaired" -gt 0 ] && echo "  Repaired: $repaired"; [ "$skipped" -gt 0 ] && echo "  Skipped : $skipped"
@@ -710,7 +760,9 @@ link_skills() {
 
 collect_skill_artifacts() {
   local dir="$1"
-  find "$dir" -maxdepth 1 -type l -print | sort || true
+  { find "$dir" -maxdepth 1 -type l -print
+    [ "$IS_WINDOWS_BASH" != true ] || find "$dir" -mindepth 2 -maxdepth 2 -type f -name "$COPY_MARKER" -print | sed 's|/[^/]*$||'
+  } | sort || true
 }
 
 validate_opencode_model() {
@@ -850,10 +902,11 @@ install_opencode_router() {
   local plugins_dir="$HOME/.config/opencode/plugins" target="$HOME/.config/opencode/plugins/shipframe-prompt-router" desired="$SOURCE_DIR/opencode"
   mkdir -p "$plugins_dir"
   if [ -L "$target" ] && [ "$(readlink "$target")" = "$desired" ]; then echo "  ok ShipFrame prompt-router plugin"; return 0; fi
-  if [ -e "$target" ] && [ ! -L "$target" ]; then echo "  skip prompt-router plugin (unmanaged path exists: $target)"; return 0; fi
+  if is_shipframe_copy "$target"; then rm -rf "$target"
+  elif [ -e "$target" ] && [ ! -L "$target" ]; then echo "  skip prompt-router plugin (unmanaged path exists: $target)"; return 0; fi
   [ ! -L "$target" ] || rm "$target"
-  ln -s "$desired" "$target"
-  echo "  linked ShipFrame prompt-router plugin: $target"
+  link_dir "$desired" "$target"
+  if [ "$LINKED_AS" = copy ]; then echo "  copied ShipFrame prompt-router plugin: $target"; else echo "  linked ShipFrame prompt-router plugin: $target"; fi
 }
 install_opencode() {
   install_opencode_skills; echo ""; install_opencode_agents; install_opencode_router; echo ""
@@ -865,7 +918,7 @@ install_opencode() {
   echo "  Source : $SOURCE_DIR"
   write_manifest
   local artifacts=() artifact
-  while IFS= read -r artifact; do artifacts+=("$artifact"); done < <(collect_skill_artifacts "$HOME/.config/opencode/skills"; find "$HOME/.config/opencode/agents" -maxdepth 1 -name '*.md' -print | sort; [ -L "$HOME/.config/opencode/plugins/shipframe-prompt-router" ] && printf '%s\n' "$HOME/.config/opencode/plugins/shipframe-prompt-router")
+  while IFS= read -r artifact; do artifacts+=("$artifact"); done < <(collect_skill_artifacts "$HOME/.config/opencode/skills"; find "$HOME/.config/opencode/agents" -maxdepth 1 -name '*.md' -print | sort; { [ -L "$HOME/.config/opencode/plugins/shipframe-prompt-router" ] || is_shipframe_copy "$HOME/.config/opencode/plugins/shipframe-prompt-router"; } && printf '%s\n' "$HOME/.config/opencode/plugins/shipframe-prompt-router")
   record_artifacts opencode "${artifacts[@]}"
   return 0
 }
@@ -1029,6 +1082,8 @@ uninstall_symlinked_skills() {
     local name target desired; name="$(basename "$skill_dir")"; target="$dst/$name"; desired="${skill_dir%/}"
     if [ -L "$target" ] && [ "$(readlink "$target")" = "$desired" ]; then
       if [ "$YES" = true ]; then rm "$target"; echo "  removed $target"; else echo "  dry-run: would remove $target"; fi
+    elif is_shipframe_copy "$target" "$desired"; then
+      if [ "$YES" = true ]; then rm -rf "$target"; echo "  removed $target (copy)"; else echo "  dry-run: would remove $target (copy)"; fi
     fi
   done
 }
@@ -1071,6 +1126,8 @@ remove_opencode_router() {
   resolve_source_dir
   if [ -L "$target" ] && [ "$(readlink "$target")" = "$SOURCE_DIR/opencode" ]; then
     if [ "$YES" = true ]; then rm "$target"; echo "  removed $target"; else echo "  dry-run: would remove $target"; fi
+  elif is_shipframe_copy "$target" "$SOURCE_DIR/opencode"; then
+    if [ "$YES" = true ]; then rm -rf "$target"; echo "  removed $target (copy)"; else echo "  dry-run: would remove $target (copy)"; fi
   fi
 }
 run_uninstall() {
