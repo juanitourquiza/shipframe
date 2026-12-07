@@ -53,7 +53,9 @@ function stageRelease() {
   fs.rmSync(staging, { recursive: true, force: true });
   fs.cpSync(packageRoot, staging, {
     recursive: true,
-    filter: (src) => !src.includes(`${path.sep}node_modules${path.sep}`) && path.basename(src) !== 'node_modules',
+    // Only skip node_modules *inside* the package: npx itself installs the
+    // package under …/node_modules/shipframe.
+    filter: (src) => !path.relative(packageRoot, src).split(path.sep).includes('node_modules'),
   });
   fs.writeFileSync(path.join(staging, '.shipframe-npm-release'), `${version}\n`);
   fs.rmSync(target, { recursive: true, force: true });

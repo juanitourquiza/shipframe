@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.3.1 — 2026-12-06
+
+### Fixed
+
+- `npx shipframe install …` failed with `ENOENT … .shipframe-npm-release`: the copy filter skipped every file because npx installs the package under a `node_modules` directory. The filter now only skips `node_modules` inside the package, and `tests/test-npm-cli.js` runs from an npx-like `node_modules/shipframe` layout.
+
 ## v1.3.0 — 2026-12-06
 
 This release makes ShipFrame usable by more teams and more agents: no tracker

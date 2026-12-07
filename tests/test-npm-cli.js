@@ -15,14 +15,18 @@ assert.equal(pkg.version, plugin.version, 'package.json and plugin.json versions
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'shipframe-npm-'));
 try {
   const tarball = execFileSync('npm', ['pack', '--silent', '--pack-destination', tmp], { cwd: root, encoding: 'utf8' }).trim().split('\n').pop();
-  const unpack = path.join(tmp, 'unpack');
-  fs.mkdirSync(unpack);
+  // Mirror npx's layout (…/_npx/<hash>/node_modules/shipframe): a node_modules
+  // segment above the package root must not filter out the package itself.
+  const unpack = path.join(tmp, '_npx', 'node_modules');
+  fs.mkdirSync(unpack, { recursive: true });
   execFileSync('tar', ['-xzf', path.join(tmp, tarball), '-C', unpack]);
-  const cli = path.join(unpack, 'package', 'bin', 'shipframe.js');
+  fs.renameSync(path.join(unpack, 'package'), path.join(unpack, 'shipframe'));
+  const pkgDir = path.join(unpack, 'shipframe');
+  const cli = path.join(pkgDir, 'bin', 'shipframe.js');
   for (const required of ['install.sh', 'agents-md/shipframe-workflow.md', 'skills/code-review/SKILL.md', '.claude-plugin/plugin.json']) {
-    assert.ok(fs.existsSync(path.join(unpack, 'package', required)), `tarball is missing ${required}`);
+    assert.ok(fs.existsSync(path.join(pkgDir, required)), `tarball is missing ${required}`);
   }
-  assert.ok(!fs.existsSync(path.join(unpack, 'package', 'tests')), 'tests must not ship in the npm package');
+  assert.ok(!fs.existsSync(path.join(pkgDir, 'tests')), 'tests must not ship in the npm package');
 
   const home = path.join(tmp, 'home');
   const project = path.join(tmp, 'project');
@@ -44,7 +48,7 @@ try {
   assert.match(fs.readFileSync(path.join(project, 'AGENTS.md'), 'utf8'), /BEGIN shipframe/);
 
   // Removing the unpacked npx copy must not break installed links.
-  fs.rmSync(path.join(unpack, 'package'), { recursive: true, force: true });
+  fs.rmSync(pkgDir, { recursive: true, force: true });
   assert.ok(fs.existsSync(path.join(home, '.agents', 'skills', 'code-review', 'SKILL.md')));
 
   console.log('npm CLI ok');
