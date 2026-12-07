@@ -13,6 +13,8 @@ from pathlib import Path
 PLUGIN_NAME = "shipframe"
 DISPLAY_NAME = "ShipFrame"
 DESCRIPTION = "AI coding workflows for teams that plan, prove, and ship."
+# The OpenAI portal caps interface.shortDescription at 30 characters.
+SHORT_DESCRIPTION = "Plan, prove, and ship code"
 PUBLISHER = "Juan Urquiza"
 WEBSITE = "https://shipframe.hackeruna.com/"
 REPOSITORY = "https://github.com/juanitourquiza/shipframe"
@@ -74,7 +76,7 @@ def manifest(version: str) -> dict[str, object]:
         "skills": "./skills/",
         "interface": {
             "displayName": DISPLAY_NAME,
-            "shortDescription": DESCRIPTION,
+            "shortDescription": SHORT_DESCRIPTION,
             "longDescription": (
                 "ShipFrame packages all of its team-ready AI coding workflows for Codex and ChatGPT: "
                 "refresh project context, discover requirements, plan implementation work, file tasks and "
@@ -201,7 +203,7 @@ def build() -> tuple[Path, Path | None]:
     if archive_path.exists():
         archive_path.unlink()
     created_archive = shutil.make_archive(
-        str(archive_path.with_suffix("")), "zip", root_dir=output_dir, base_dir=PLUGIN_NAME
+        str(archive_path.with_suffix("")), "zip", root_dir=bundle_root  # portal expects .codex-plugin/ at the ZIP root
     )
     return bundle_root, Path(created_archive)
 

@@ -12,6 +12,7 @@ manifest="$bundle/.codex-plugin/plugin.json"
 
 [[ -f "$manifest" ]]
 [[ -f "$tmp_dir/shipframe-openai-plugin.zip" ]]
+python3 -c 'import sys,zipfile; n=zipfile.ZipFile(sys.argv[1]).namelist(); assert ".codex-plugin/plugin.json" in n, n[:5]' "$tmp_dir/shipframe-openai-plugin.zip"
 [[ -f "$bundle/assets/icon.png" ]]
 [[ -f "$bundle/assets/logo.png" ]]
 [[ -f "$bundle/hooks/hooks.json" ]]
@@ -38,6 +39,9 @@ assert manifest["interface"]["developerName"] == "Juan Urquiza"
 assert manifest["interface"]["composerIcon"] == "./assets/icon.png"
 assert manifest["interface"]["logo"] == "./assets/logo.png"
 assert len(manifest["interface"]["defaultPrompt"]) <= 3
+assert len(manifest["interface"]["displayName"]) <= 30
+assert len(manifest["interface"]["shortDescription"]) <= 30
+assert len(manifest["interface"]["longDescription"]) <= 4000
 assert "mcpServers" not in manifest
 assert "apps" not in manifest
 assert png_dimensions(sys.argv[2]) == (512, 512)

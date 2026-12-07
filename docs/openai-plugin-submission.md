@@ -123,7 +123,7 @@ codex plugin list --json
 | Display name | ShipFrame |
 | Type | Skills-only plugin |
 | Publisher | Juan Urquiza |
-| Short description | AI coding workflows for teams that plan, prove, and ship. |
+| Short description | Plan, prove, and ship code |
 | Website | https://shipframe.hackeruna.com/ |
 | Repository | https://github.com/juanitourquiza/shipframe |
 | License | MIT |
@@ -143,10 +143,10 @@ codex plugin list --json
 ShipFrame
 ```
 
-### Short description
+### Short description (max 30 characters)
 
 ```text
-AI coding workflows for teams that plan, prove, and ship.
+Plan, prove, and ship code
 ```
 
 ### Long description
