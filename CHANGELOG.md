@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Added
+
+- `PRIVACY.md` and `TERMS.md`: ShipFrame collects nothing; the only network calls are the opt-out npm version check, installs/upgrades, `shipframe star`, and the PR reviewer you configure. The website uses Google Analytics 4.
+
+### Changed
+
+- The ChatGPT/Codex plugin bundle no longer contains the Codex prompt hook (the OpenAI plugin directory rejects hooks; `shipframe install --codex` still installs it) and declares support, privacy-policy and terms URLs.
+
 ## v1.6.0 — 2026-12-07
 
 ### Added

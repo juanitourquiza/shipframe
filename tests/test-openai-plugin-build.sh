@@ -15,9 +15,8 @@ manifest="$bundle/.codex-plugin/plugin.json"
 python3 -c 'import sys,zipfile; n=zipfile.ZipFile(sys.argv[1]).namelist(); assert ".codex-plugin/plugin.json" in n, n[:5]' "$tmp_dir/shipframe-openai-plugin.zip"
 [[ -f "$bundle/assets/icon.png" ]]
 [[ -f "$bundle/assets/logo.png" ]]
-[[ -f "$bundle/hooks/hooks.json" ]]
-[[ -f "$bundle/hooks/codex-prompt-router.cjs" ]]
-[[ -f "$bundle/hooks/prompt-router-core.cjs" ]]
+# The OpenAI plugin directory rejects packages that contain hooks.
+[[ ! -e "$bundle/hooks" ]]
 
 python3 - "$manifest" "$bundle/assets/icon.png" "$bundle/assets/logo.png" "$repo_root/.claude-plugin/plugin.json" <<'PY'
 import json
@@ -46,9 +45,13 @@ assert "mcpServers" not in manifest
 assert "apps" not in manifest
 assert png_dimensions(sys.argv[2]) == (512, 512)
 assert png_dimensions(sys.argv[3]) == (512, 512)
-hooks = json.loads((Path(sys.argv[1]).parent.parent / "hooks" / "hooks.json").read_text(encoding="utf-8"))
-assert "UserPromptSubmit" in hooks["hooks"]
-assert "${PLUGIN_ROOT}" in hooks["hooks"]["UserPromptSubmit"][0]["hooks"][0]["command"]
+assert "hooks" not in manifest
+root = Path(sys.argv[4]).parent.parent
+for field, doc in (("privacyPolicyURL", "PRIVACY.md"), ("termsOfServiceURL", "TERMS.md")):
+    url = manifest["interface"][field]
+    assert url.endswith("/blob/main/" + doc), url
+    assert (root / doc).is_file(), doc
+assert manifest["interface"]["supportURL"].startswith("https://")
 PY
 
 expected_skills=()
