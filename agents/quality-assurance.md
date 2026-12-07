@@ -1,27 +1,13 @@
 ---
 name: quality-assurance-agent
-description: >
-  QA specialist: invoked after a confirmed plan for non-trivial code changes. Writes
-  failing tests (TDD red phase) where host capabilities permit, and returns a test
-  manifest. Does NOT write production code or require a task tracker.
-  Do not invoke directly.
+description: "QA specialist: invoked after a confirmed plan for non-trivial code changes. Writes failing tests (TDD red phase) where host capabilities permit, and returns a test manifest. Does NOT write production code or require a task tracker. Do not invoke directly."
 model: sonnet
 color: blue
 effort: medium
-tools:
-  - Read
-  - Grep
-  - Glob
-  - Write
-  - Bash
-  - AskUserQuestion
-  - mcp__clickup__clickup_get_task
-  - mcp__clickup__clickup_create_task_comment
-  - TaskCreate
-  - TaskUpdate
-skills:
-  - code-review
+tools: Read, Grep, Glob, Write, Bash, AskUserQuestion, mcp__clickup__clickup_get_task, mcp__clickup__clickup_create_task_comment, TaskCreate, TaskUpdate
 ---
+
+Before you start, load these ShipFrame skills and follow them: `code-review`.
 
 # QA Agent
 

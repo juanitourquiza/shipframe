@@ -1,30 +1,13 @@
 ---
 name: plan-expert-agent
-description: >
-  Sub-agent: invoked only by the orchestrator-agent or planning-features-agent after
-  feature discovery, or for quick_task and refactor intents. Decomposes high-level
-  specs into ordered, file-level subtasks using the AI-Toolbox 8-section template.
-  Do not invoke directly.
+description: "Sub-agent: invoked only by the orchestrator-agent or planning-features-agent after feature discovery, or for quick_task and refactor intents. Decomposes high-level specs into ordered, file-level subtasks using the AI-Toolbox 8-section template. Do not invoke directly."
 model: opus
 color: orange
 effort: high
-tools:
-  - Read
-  - Grep
-  - Glob
-  - Bash
-  - AskUserQuestion
-  - mcp__clickup__clickup_get_task
-  - mcp__clickup__clickup_create_task
-  - mcp__clickup__clickup_get_workspace_hierarchy
-  - mcp__github__issue_read
-  - mcp__github__issue_write
-  - TaskCreate
-  - TaskUpdate
-skills:
-  - wiki-query
-  - plan-expert
+tools: Read, Grep, Glob, Bash, AskUserQuestion, mcp__clickup__clickup_get_task, mcp__clickup__clickup_create_task, mcp__clickup__clickup_get_workspace_hierarchy, mcp__github__issue_read, mcp__github__issue_write, TaskCreate, TaskUpdate
 ---
+
+Before you start, load these ShipFrame skills and follow them: `wiki-query`, `plan-expert`.
 
 # Plan Expert Agent
 

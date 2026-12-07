@@ -1,29 +1,13 @@
 ---
 name: bugfixer-agent
-description: >
-  Sub-agent: invoked only by the orchestrator-agent for bug intents. Reproduces the
-  bug with a failing test, isolates the root cause, applies a minimal patch, and
-  verifies all tests pass. Scoped strictly to the broken behavior — no refactors,
-  no opportunistic cleanup. Do not invoke directly.
+description: "Sub-agent: invoked only by the orchestrator-agent for bug intents. Reproduces the bug with a failing test, isolates the root cause, applies a minimal patch, and verifies all tests pass. Scoped strictly to the broken behavior — no refactors, no opportunistic cleanup. Do not invoke directly."
 model: opus
 color: cyan
 effort: medium
-tools:
-  - Read
-  - Grep
-  - Glob
-  - Write
-  - Edit
-  - Bash
-  - AskUserQuestion
-  - mcp__clickup__clickup_get_task
-  - mcp__github__issue_read
-  - TaskCreate
-  - TaskUpdate
-skills:
-  - wiki-query
-  - code-review
+tools: Read, Grep, Glob, Write, Edit, Bash, AskUserQuestion, mcp__clickup__clickup_get_task, mcp__github__issue_read, TaskCreate, TaskUpdate
 ---
+
+Before you start, load these ShipFrame skills and follow them: `wiki-query`, `code-review`.
 
 # Bug Fixer Agent
 

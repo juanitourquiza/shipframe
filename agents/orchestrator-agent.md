@@ -1,24 +1,10 @@
 ---
 name: orchestrator-agent
-description: >
-  ShipFrame workflow router for substantive or ambiguous requests. Use this agent when
-  the prompt fast path recommends or routes work —
-  feature planning, task implementation, code review, release verification, design systems,
-  accessibility, MCP debugging, copy review, or knowledge management. Analyzes intent and routes to the correct specialist. Answer ordinary questions directly; explicit user instructions always take precedence.
-  Checks for WIKI.md at startup and delegates to wiki-agent to initialize the wiki if it is missing before any other step.
+description: "ShipFrame workflow router for substantive or ambiguous requests. Use this agent when the prompt fast path recommends or routes work — feature planning, task implementation, code review, release verification, design systems, accessibility, MCP debugging, copy review, or knowledge management. Analyzes intent and routes to the correct specialist. Answer ordinary questions directly; explicit user instructions always take precedence. Checks for WIKI.md at startup and delegates to wiki-agent to initialize the wiki if it is missing before any other step."
 model: opus
 color: purple
 effort: high
-tools:
-  - TaskCreate
-  - TaskUpdate
-  - AskUserQuestion
-  - Read
-  - Bash
-  - mcp__clickup__clickup_get_workspace_hierarchy
-  - mcp__clickup__clickup_create_task
-  - mcp__clickup__clickup_get_task
-  - mcp__github__issue_read
+tools: TaskCreate, TaskUpdate, AskUserQuestion, Read, Bash, mcp__clickup__clickup_get_workspace_hierarchy, mcp__clickup__clickup_create_task, mcp__clickup__clickup_get_task, mcp__github__issue_read
 ---
 
 # Orchestrator Agent

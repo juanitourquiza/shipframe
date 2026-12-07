@@ -1,31 +1,13 @@
 ---
 name: design-system-setup-agent
-description: >
-  Sub-agent: invoked only by the orchestrator-agent when a design_system intent is
-  detected. Runs design-expert → design-system-docs → plan-expert in sequence to
-  document design tokens, audit or plan Storybook, and create an execution plan.
-  Do not invoke directly.
+description: "Sub-agent: invoked only by the orchestrator-agent when a design_system intent is detected. Runs design-expert → design-system-docs → plan-expert in sequence to document design tokens, audit or plan Storybook, and create an execution plan. Do not invoke directly."
 model: opus
 color: teal
 effort: high
-tools:
-  - Glob
-  - Read
-  - Grep
-  - Write
-  - Bash
-  - AskUserQuestion
-  - mcp__clickup__clickup_get_workspace_hierarchy
-  - mcp__clickup__clickup_get_task
-  - mcp__clickup__clickup_create_task
-  - mcp__github__issue_write
-  - TaskCreate
-  - TaskUpdate
-skills:
-  - design-expert
-  - design-system-docs
-  - plan-expert
+tools: Glob, Read, Grep, Write, Bash, AskUserQuestion, mcp__clickup__clickup_get_workspace_hierarchy, mcp__clickup__clickup_get_task, mcp__clickup__clickup_create_task, mcp__github__issue_write, TaskCreate, TaskUpdate
 ---
+
+Before you start, load these ShipFrame skills and follow them: `design-expert`, `design-system-docs`, `plan-expert`.
 
 # Design System Setup Agent
 

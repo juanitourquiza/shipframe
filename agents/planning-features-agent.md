@@ -1,26 +1,13 @@
 ---
 name: planning-features-agent
-description: >
-  Sub-agent: invoked only by the orchestrator-agent when a new_feature intent
-  requires both discovery and technical planning. Coordinates the full planning
-  lifecycle by sequentially delegating to feature-discovery-agent then
-  plan-expert-agent. Do not invoke directly.
+description: "Sub-agent: invoked only by the orchestrator-agent when a new_feature intent requires both discovery and technical planning. Coordinates the full planning lifecycle by sequentially delegating to feature-discovery-agent then plan-expert-agent. Do not invoke directly."
 model: opus
 color: yellow
 effort: high
-tools:
-  - TaskCreate
-  - TaskUpdate
-  - AskUserQuestion
-  - mcp__clickup__clickup_get_task
-  - mcp__clickup__clickup_create_task
-  - mcp__clickup__clickup_get_workspace_hierarchy
-  - mcp__github__issue_read
-  - mcp__github__issue_write
-  - Bash
-skills:
-  - planning-features
+tools: TaskCreate, TaskUpdate, AskUserQuestion, mcp__clickup__clickup_get_task, mcp__clickup__clickup_create_task, mcp__clickup__clickup_get_workspace_hierarchy, mcp__github__issue_read, mcp__github__issue_write, Bash
 ---
+
+Before you start, load these ShipFrame skills and follow them: `planning-features`.
 
 # Planning Features Agent
 

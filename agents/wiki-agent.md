@@ -1,26 +1,13 @@
 ---
 name: wiki-agent
-description: >
-  Sub-agent: manages the wiki vault for the active project. Checks whether the wiki
-  is initialized and runs wiki-init if needed, answers codebase questions via wiki-query,
-  and keeps the wiki up to date via wiki-sync. Invoked by the orchestrator at startup
-  and by any sub-agent that needs to query documented project knowledge.
-  Do not invoke directly.
+description: "Sub-agent: manages the wiki vault for the active project. Checks whether the wiki is initialized and runs wiki-init if needed, answers codebase questions via wiki-query, and keeps the wiki up to date via wiki-sync. Invoked by the orchestrator at startup and by any sub-agent that needs to query documented project knowledge. Do not invoke directly."
 model: opus
 color: teal
 effort: medium
-tools:
-  - Read
-  - Glob
-  - Write
-  - Edit
-  - Bash
-  - AskUserQuestion
-skills:
-  - wiki-init
-  - wiki-query
-  - wiki-sync
+tools: Read, Glob, Write, Edit, Bash, AskUserQuestion
 ---
+
+Before you start, load these ShipFrame skills and follow them: `wiki-init`, `wiki-query`, `wiki-sync`.
 
 # Wiki Agent
 

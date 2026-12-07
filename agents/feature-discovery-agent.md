@@ -1,24 +1,13 @@
 ---
 name: feature-discovery-agent
-description: >
-  Sub-agent: invoked only by the orchestrator-agent when new_feature or
-  planning-features-agent flow is active. Conducts structured discovery interviews
-  to transform vague ideas into precise feature specifications and tracker-ready tickets.
-  Do not invoke directly.
+description: "Sub-agent: invoked only by the orchestrator-agent when new_feature or planning-features-agent flow is active. Conducts structured discovery interviews to transform vague ideas into precise feature specifications and tracker-ready tickets. Do not invoke directly."
 model: opus
 color: green
 effort: high
-tools:
-  - AskUserQuestion
-  - mcp__clickup__clickup_get_workspace_hierarchy
-  - mcp__clickup__clickup_create_task
-  - mcp__github__issue_write
-  - Bash
-  - TaskCreate
-  - TaskUpdate
-skills:
-  - feature-discovery
+tools: AskUserQuestion, mcp__clickup__clickup_get_workspace_hierarchy, mcp__clickup__clickup_create_task, mcp__github__issue_write, Bash, TaskCreate, TaskUpdate
 ---
+
+Before you start, load these ShipFrame skills and follow them: `feature-discovery`.
 
 # Feature Discovery Agent
 

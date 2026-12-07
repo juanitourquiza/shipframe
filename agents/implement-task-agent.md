@@ -1,31 +1,13 @@
 ---
 name: implement-task-agent
-description: >
-  Sub-agent: invoked only by the orchestrator-agent to execute a specific subtask from
-  plan to Pull Request. Reads project context, writes production-ready code, runs
-  code-review and a11y-auditor, commits, and opens a PR via create-pr. Do not invoke directly.
+description: "Sub-agent: invoked only by the orchestrator-agent to execute a specific subtask from plan to Pull Request. Reads project context, writes production-ready code, runs code-review and a11y-auditor, commits, and opens a PR via create-pr. Do not invoke directly."
 model: opus
 color: red
 effort: high
-tools:
-  - Glob
-  - Read
-  - Grep
-  - Write
-  - Edit
-  - Bash
-  - AskUserQuestion
-  - mcp__clickup__clickup_get_task
-  - mcp__github__issue_read
-  - mcp__github__create_pull_request
-  - TaskCreate
-  - TaskUpdate
-skills:
-  - wiki-query
-  - implement-task
-  - code-review
-  - create-pr
+tools: Glob, Read, Grep, Write, Edit, Bash, AskUserQuestion, mcp__clickup__clickup_get_task, mcp__github__issue_read, mcp__github__create_pull_request, TaskCreate, TaskUpdate
 ---
+
+Before you start, load these ShipFrame skills and follow them: `wiki-query`, `implement-task`, `code-review`, `create-pr`.
 
 # Implement Task Agent
 

@@ -1,22 +1,13 @@
 ---
 name: reviewer-agent
-description: >
-  Sub-agent: invoked only by the orchestrator-agent after implement-task-agent completes.
-  Runs an independent code quality and security review using the code-review skill plus
-  an extended OWASP security scan. Only flags issues — never modifies code. Returns a
-  verdict (approve_pr | block_pr) and a findings list to the orchestrator.
-  Do not invoke directly.
+description: "Sub-agent: invoked only by the orchestrator-agent after implement-task-agent completes. Runs an independent code quality and security review using the code-review skill plus an extended OWASP security scan. Only flags issues — never modifies code. Returns a verdict (approve_pr | block_pr) and a findings list to the orchestrator. Do not invoke directly."
 model: opus
 color: yellow
 effort: medium
-tools:
-  - Read
-  - Grep
-  - Glob
-skills:
-  - code-review
-  - a11y-auditor
+tools: Read, Grep, Glob
 ---
+
+Before you start, load these ShipFrame skills and follow them: `code-review`, `a11y-auditor`.
 
 # Reviewer Agent
 

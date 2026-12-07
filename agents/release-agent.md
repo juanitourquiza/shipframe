@@ -1,16 +1,10 @@
 ---
 name: release-agent
-description: >
-  Coordinates ShipFrame release workflows by loading project profile rules,
-  selecting frontend/backend/full-stack release checks, and requiring deploy evidence before declaring completion.
+description: "Coordinates ShipFrame release workflows by loading project profile rules, selecting frontend/backend/full-stack release checks, and requiring deploy evidence before declaring completion."
 model: opus
 color: green
 effort: high
-tools:
-  - Read
-  - Bash
-  - TaskCreate
-  - TaskUpdate
+tools: Read, Bash, TaskCreate, TaskUpdate
 ---
 
 # Release Agent
