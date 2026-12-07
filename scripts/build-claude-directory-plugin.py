@@ -90,6 +90,57 @@ def adapt_skill(text: str) -> str:
     return trim_allowed_tools(text)
 
 
+def parse_frontmatter(text: str) -> tuple[list[tuple[str, object]], str]:
+    """Parse the simple YAML subset our agents use: scalars, `>`/`|` blocks, `- item` lists."""
+    lines = text.split("\n")
+    if lines[0] != "---":
+        raise ValueError("missing frontmatter")
+    end = lines.index("---", 1)
+    fields: list[tuple[str, object]] = []
+    index = 1
+    while index < end:
+        key, _, value = lines[index].partition(":")
+        value = value.strip()
+        index += 1
+        block = []
+        while index < end and (lines[index].startswith(" ") or not lines[index].strip()):
+            block.append(lines[index].strip())
+            index += 1
+        if value in (">", "|", ">-", "|-"):
+            fields.append((key, " ".join(part for part in block if part)))
+        elif not value and block and all(part.startswith("- ") for part in block if part):
+            fields.append((key, [part[2:].strip() for part in block if part]))
+        else:
+            fields.append((key, value.strip("\"'")))
+    return fields, "\n".join(lines[end + 1:])
+
+
+def adapt_agent(text: str) -> str:
+    """Rewrite agent frontmatter as plain one-line `key: value` entries.
+
+    The directory refuses (for organizations that are not Verified) frontmatter
+    keys outside its allowed list, such as `skills`, and multi-line values.
+    Preloaded skills move into the body as an instruction instead.
+    """
+    fields, body = parse_frontmatter(text)
+    out = ["---"]
+    skills: list[str] = []
+    for key, value in fields:
+        if key == "skills":
+            skills = list(value) if isinstance(value, list) else [str(value)]
+            continue
+        if isinstance(value, list):
+            value = ", ".join(value)
+        if key == "description":
+            value = json.dumps(value, ensure_ascii=False)
+        out.append(f"{key}: {value}")
+    out.append("---")
+    if skills:
+        names = ", ".join(f"`{name}`" for name in skills)
+        body = f"\nBefore you start, load these ShipFrame skills and follow them: {names}.\n" + body
+    return "\n".join(out) + "\n" + body
+
+
 def repo_root() -> Path:
     return Path(__file__).resolve().parents[1]
 
@@ -117,7 +168,7 @@ def build(output: Path) -> Path:
     (output / "agents").mkdir()
     agents = sorted(p for p in (root / "agents").glob("*.md") if p.name not in EXCLUDED_AGENTS)
     for agent in agents:
-        shutil.copy2(agent, output / "agents" / agent.name)
+        (output / "agents" / agent.name).write_text(adapt_agent(agent.read_text(encoding="utf-8")), encoding="utf-8")
 
     for name in ("LICENSE", "PRIVACY.md", "TERMS.md", "THIRD_PARTY_NOTICES.md"):
         if (root / name).is_file():
