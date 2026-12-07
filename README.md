@@ -1,11 +1,6 @@
 # ShipFrame — AI Coding Workflows for Teams
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/juanitourquiza/shipframe/main/docs/assets/brand/shipframe-lockup-dark.svg">
-    <img src="https://raw.githubusercontent.com/juanitourquiza/shipframe/main/docs/assets/brand/shipframe-lockup.svg" alt="ShipFrame — AI coding workflows for teams" width="340">
-  </picture>
-</p>
+<p align="center"><img src="https://raw.githubusercontent.com/juanitourquiza/shipframe/main/docs/assets/brand/shipframe-lockup-universal.svg" alt="ShipFrame — AI coding workflows for teams" width="340"></p>
 
 <p align="center"><a href="#quickstart">Quickstart</a> · <a href="https://shipframe.hackeruna.com/?utm_source=github&utm_medium=readme&utm_campaign=hero#demo">30-second demo</a> · <a href="docs/skills.md">Skills</a> · <a href="docs/agents.md">Supported agents</a> · <a href="README.es.md">Español</a> · <a href="CHANGELOG.md">Changelog</a></p>
 <p align="center"><a href="https://github.com/juanitourquiza/shipframe/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/juanitourquiza/shipframe?style=social"></a> <a href="https://github.com/juanitourquiza/shipframe/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/juanitourquiza/shipframe/actions/workflows/ci.yml/badge.svg"></a> <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-blue"></a></p>
@@ -75,6 +70,16 @@ always win, and ordinary questions are answered directly.
 | A review, audit, or research | `code-review`, `security-review`, `a11y-auditor`, `research`, … |
 
 The full routing table for all 23 intents is in [docs/workflows.md](docs/workflows.md).
+
+## How it fits together
+
+<p align="center"><img src="https://raw.githubusercontent.com/juanitourquiza/shipframe/main/docs/assets/how-it-works-light.svg" alt="How ShipFrame fits together: a prompt-router hook sends questions to a direct answer and real work to the orchestrator, which loads project context; a write-guard hook asks for approval if the orchestrator edits directly; plan, tests-first and implementation agents build the change; an independent reviewer approves or blocks it; proof-runner and deploy-evidence collect real output; the result is a draft PR with evidence." width="860"></p>
+
+- **Entry:** a prompt hook classifies each message. Questions get a direct answer; real work goes to the orchestrator.
+- **Orchestration:** the orchestrator loads project context (WIKI.md, AGENTS.md, profile) and routes one of 23 intents. If the orchestrator tries to edit files itself, a write-guard hook asks for your approval, so changes go through the specialist agents.
+- **Build:** plan → failing tests first → the smallest implementation that makes them pass.
+- **Quality:** an independent reviewer approves or blocks the diff; `proof-runner` and `deploy-evidence` require real command output.
+- **Delivery:** a draft PR/MR with the evidence attached.
 
 ## What you get
 
