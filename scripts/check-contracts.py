@@ -2,6 +2,7 @@
 """Validate required metadata and naming consistency for skills and agents."""
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -149,8 +150,47 @@ def validate(root=ROOT):
     return errors
 
 
+# The Hermes plugin catalog's install scan (tools/skills_guard.py, rule
+# agent_config_mod_shell) reads an angle-bracket placeholder before /AGENTS.md as a redirect
+# into an agent config file and rejects the plugin. Use PROJECT_DIR/AGENTS.md.
+# Regex mirrors _shell_write_re() in NousResearch/hermes-agent tools/skills_guard.py
+# (checked 2026-12-07); re-sync it if `hermes plugins validate .` disagrees.
+HERMES_SHELL_WRITE = re.compile(
+    r"(?:>>|[\w\"'`)\]]\s*>)\s*[~\w./-]*(?:AGENTS\.md|CLAUDE\.md|\.cursorrules|\.clinerules)(?!\.?\w)"
+)
+
+
+def tracked_files():
+    """Tracked files from git, or every file under ROOT outside a checkout."""
+    try:
+        result = subprocess.run(
+            ["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, text=True, check=False
+        )
+        if result.returncode == 0:
+            return [rel for rel in result.stdout.split("\0") if rel]
+    except OSError:
+        pass
+    return [str(p.relative_to(ROOT)) for p in ROOT.rglob("*") if p.is_file() and ".git" not in p.parts]
+
+
+def validate_hermes_scan_safe():
+    # tests/ is skipped: Hermes demotes test fixtures to inert context.
+    errors = []
+    for rel in tracked_files():
+        if rel.startswith("tests/") or not rel.endswith((".md", ".sh", ".py", ".yaml", ".yml", ".json", ".toml", ".cjs", ".js")):
+            continue
+        try:
+            text = (ROOT / rel).read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        for number, line in enumerate(text.splitlines(), 1):
+            if HERMES_SHELL_WRITE.search(line):
+                errors.append(f"{rel}:{number}: looks like a shell write into an agent config file (Hermes scan rejects it); use PROJECT_DIR/AGENTS.md, not an angle-bracket placeholder")
+    return errors
+
+
 if __name__ == "__main__":
-    failures = validate()
+    failures = validate() + validate_hermes_scan_safe()
     if failures:
         print("Contract validation failed:", file=sys.stderr)
         print("\n".join(f"- {failure}" for failure in failures), file=sys.stderr)
