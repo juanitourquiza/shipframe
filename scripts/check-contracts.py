@@ -153,17 +153,30 @@ def validate(root=ROOT):
 # The Hermes plugin catalog's install scan (tools/skills_guard.py, rule
 # agent_config_mod_shell) reads an angle-bracket placeholder before /AGENTS.md as a redirect
 # into an agent config file and rejects the plugin. Use PROJECT_DIR/AGENTS.md.
+# Regex mirrors _shell_write_re() in NousResearch/hermes-agent tools/skills_guard.py
+# (checked 2026-12-07); re-sync it if `hermes plugins validate .` disagrees.
 HERMES_SHELL_WRITE = re.compile(
     r"(?:>>|[\w\"'`)\]]\s*>)\s*[~\w./-]*(?:AGENTS\.md|CLAUDE\.md|\.cursorrules|\.clinerules)(?!\.?\w)"
 )
 
 
+def tracked_files():
+    """Tracked files from git, or every file under ROOT outside a checkout."""
+    try:
+        result = subprocess.run(
+            ["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, text=True, check=False
+        )
+        if result.returncode == 0:
+            return [rel for rel in result.stdout.split("\0") if rel]
+    except OSError:
+        pass
+    return [str(p.relative_to(ROOT)) for p in ROOT.rglob("*") if p.is_file() and ".git" not in p.parts]
+
+
 def validate_hermes_scan_safe():
+    # tests/ is skipped: Hermes demotes test fixtures to inert context.
     errors = []
-    tracked = subprocess.run(
-        ["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=False
-    ).stdout.split()
-    for rel in tracked:
+    for rel in tracked_files():
         if rel.startswith("tests/") or not rel.endswith((".md", ".sh", ".py", ".yaml", ".yml", ".json", ".toml", ".cjs", ".js")):
             continue
         try:
