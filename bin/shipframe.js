@@ -37,6 +37,14 @@ Examples:
   npx shipframe install --claude
   npx shipframe install --agents
   npx shipframe@latest upgrade
+
+See a real run (Codex fixes an issue test-first and opens a PR with evidence):
+  https://github.com/juanitourquiza/shipframe-demo
+`;
+
+const DEMO_HINT = `
+Try it on a real issue: clone https://github.com/juanitourquiza/shipframe-demo
+and ask your agent "Fix issue #2 — tests first, then open a draft PR with the evidence."
 `;
 
 function findBash() {
@@ -158,8 +166,12 @@ function main(argv) {
     case '-V':
       console.log(`shipframe ${version}`);
       return 0;
-    case 'install':
-      return runInstaller(rest);
+    case 'install': {
+      const status = runInstaller(rest);
+      const quiet = rest.some((arg) => /^--(doctor|uninstall|repair|help)$|^-h$/.test(arg));
+      if (status === 0 && !quiet) process.stdout.write(DEMO_HINT);
+      return status;
+    }
     case 'upgrade':
       return runInstaller(['upgrade', ...rest]);
     case 'doctor':

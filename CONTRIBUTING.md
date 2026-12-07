@@ -84,5 +84,7 @@ CI runs the full list in [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 1. `node scripts/release-version.cjs set X.Y.Z` and add a `## vX.Y.Z — date`
    section to `CHANGELOG.md`.
 2. Merge, then push the `vX.Y.Z` tag. The release workflow verifies the version,
-   publishes the GitHub Release (and npm when `NPM_TOKEN` is set), and opens
-   bump PRs on the Homebrew tap and landing site (when `SUITE_BUMP_TOKEN` is set).
+   publishes the GitHub Release, publishes to npm (Trusted Publishing when the
+   repository variable `NPM_TRUSTED_PUBLISHING=true`, otherwise an `NPM_TOKEN`
+   secret), and opens bump PRs on the Homebrew tap and landing site (when the
+   `SUITE_BUMP_TOKEN` secret is set).
