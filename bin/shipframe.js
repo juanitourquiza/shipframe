@@ -154,6 +154,8 @@ function runInstaller(args) {
   return result.status ?? 1;
 }
 
+const MCP_RUNNING = Symbol('mcp-running');
+
 function main(argv) {
   const [command, ...rest] = argv;
   switch (command) {
@@ -183,9 +185,11 @@ function main(argv) {
     case 'star':
       return runInstaller(['--star']);
     case 'mcp':
-      // stdout carries JSON-RPC only; the process ends when the client closes stdin.
-      require(path.join(packageRoot, 'lib', 'mcp-server.cjs')).serve().then(() => process.exit(0));
-      return undefined;
+      if (rest.length) console.error(`shipframe mcp takes no options; ignoring: ${rest.join(' ')}`);
+      // stdout carries JSON-RPC only. The server returns MCP_RUNNING and the
+      // process exits on its own (flushing stdout) when the client closes stdin.
+      require(path.join(packageRoot, 'lib', 'mcp-server.cjs')).serve();
+      return MCP_RUNNING;
     default:
       console.error(`Unknown command: ${command}\n`);
       process.stderr.write(USAGE);
@@ -195,6 +199,6 @@ function main(argv) {
 
 if (require.main === module) {
   const status = main(process.argv.slice(2));
-  if (status !== undefined) process.exit(status);
+  if (status !== MCP_RUNNING) process.exit(status);
 }
 module.exports = { main };

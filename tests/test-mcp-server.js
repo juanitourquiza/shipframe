@@ -169,10 +169,44 @@ test('shipframe mcp speaks MCP over stdio', async (t) => {
   await t.test('unknown methods, bad JSON and notifications are handled per JSON-RPC', async () => {
     assert.equal((await server.request('sampling/whatever')).error.code, -32601);
     server.notify('notifications/cancelled', { requestId: 99 }); // must not answer
-    server.raw('{not json');
+    assert.equal((await server.rawRequest(null, '{not json')).error.code, -32700);
+    // Valid JSON that is not a request object must not crash the server.
+    assert.equal((await server.rawRequest(null, '42')).error.code, -32600);
     // The server stays alive and keeps answering after a parse error.
     assert.deepEqual((await server.request('ping')).result, {});
   });
 
+  await t.test('batches answer every request in one array', async () => {
+    const other = startServer();
+    const reply = new Promise((resolve) => {
+      let buf = '';
+      other.child.stdout.on('data', (chunk) => {
+        buf += chunk;
+        const line = buf.split('\n').find((entry) => entry.startsWith('['));
+        if (line) resolve(JSON.parse(line));
+      });
+    });
+    other.raw(JSON.stringify([{ jsonrpc: '2.0', id: 'a', method: 'ping' }, { jsonrpc: '2.0', method: 'notifications/initialized' }, { jsonrpc: '2.0', id: 'b', method: 'nope' }]));
+    const responses = await reply;
+    assert.deepEqual(responses.map((r) => r.id), ['a', 'b']);
+    assert.equal(responses[1].error.code, -32601);
+    await other.close();
+  });
+
+  await t.test('the process exits cleanly when the client closes stdin', async () => {
+    const other = startServer();
+    await other.request('ping');
+    const code = await new Promise((resolve) => { other.child.on('exit', resolve); other.child.stdin.end(); });
+    assert.equal(code, 0);
+  });
+
   await server.close();
+});
+
+test('route falls back to quick_task for work without a specific intent', () => {
+  const { route } = require('../lib/mcp-server.cjs');
+  const routed = route('Please change the timeout setting in the config module of this project');
+  assert.notEqual(routed.decision, 'bypass');
+  assert.ok(routed.workflow.length > 0);
+  assert.ok(routed.skills.length > 0);
 });
