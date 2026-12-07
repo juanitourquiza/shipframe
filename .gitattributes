@@ -1,0 +1,5 @@
+# Shell scripts must keep LF endings on Windows checkouts (Git Bash runs them).
+*.sh text eol=lf
+install.sh text eol=lf
+*.cjs text eol=lf
+bin/shipframe.js text eol=lf

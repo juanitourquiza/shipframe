@@ -44,6 +44,40 @@ function findBash() {
   return result.status === 0 && result.stdout.trim() === 'ok';
 }
 
+// Native Windows: use Git for Windows bash (MSYS). C:\Windows\System32\bash.exe
+// is the WSL launcher and would install into the Linux filesystem instead.
+function findWindowsBash() {
+  const env = process.env;
+  const pathDirs = (env.PATH || '').split(path.delimiter).filter(Boolean);
+  // Prefer Git\bin\bash.exe: unlike Git\usr\bin\bash.exe it puts the POSIX
+  // tools ahead of System32 (find.exe, sort.exe) on PATH.
+  const candidates = [env.SHIPFRAME_BASH];
+  for (const dir of pathDirs) {
+    if (fs.existsSync(path.join(dir, 'git.exe'))) candidates.push(path.join(dir, '..', 'bin', 'bash.exe')); // Git\cmd
+  }
+  for (const root of [env.ProgramFiles, env['ProgramFiles(x86)'], env.LOCALAPPDATA && path.join(env.LOCALAPPDATA, 'Programs')]) {
+    if (root) candidates.push(path.join(root, 'Git', 'bin', 'bash.exe'));
+  }
+  for (const dir of pathDirs) candidates.push(path.join(dir, 'bash.exe'));
+  const windowsDir = (env.SystemRoot || env.windir || 'C:\\Windows').toLowerCase();
+  const seen = new Set();
+  for (const candidate of candidates.filter(Boolean)) {
+    const resolved = path.resolve(candidate);
+    const key = resolved.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    // Skip the WSL launchers (System32\bash.exe, WindowsApps\bash.exe).
+    if (key.startsWith(`${windowsDir}\\`) || key.includes('\\windowsapps\\')) continue;
+    if (!fs.existsSync(resolved)) continue;
+    const probe = spawnSync(resolved, ['-c', 'uname -s'], { encoding: 'utf8' });
+    if (probe.status === 0 && /^(MINGW|MSYS|CYGWIN)/.test(probe.stdout.trim())) return resolved;
+  }
+  return null;
+}
+
+// Git Bash accepts C:/Users/... but treats backslashes as escapes.
+const toBashPath = (p) => (process.platform === 'win32' ? p.replace(/\\/g, '/') : p);
+
 function stageRelease() {
   const target = path.join(releasesDir, version);
   const marker = path.join(target, '.shipframe-npm-release');
@@ -53,10 +87,12 @@ function stageRelease() {
   fs.rmSync(staging, { recursive: true, force: true });
   fs.cpSync(packageRoot, staging, {
     recursive: true,
-    // Only skip node_modules *inside* the package: npx itself installs the
-    // package under …/node_modules/shipframe.
-    filter: (src) => !path.relative(packageRoot, src).split(path.sep).includes('node_modules'),
+    // Skip node_modules entries by name only. Comparing full paths breaks
+    // because npx installs the package under …/node_modules/shipframe, and
+    // Windows may report the same directory in another form (8.3 short names).
+    filter: (src) => path.basename(src) !== 'node_modules',
   });
+  if (!fs.existsSync(staging)) throw new Error(`Could not stage ShipFrame into ${staging}`);
   fs.writeFileSync(path.join(staging, '.shipframe-npm-release'), `${version}\n`);
   fs.rmSync(target, { recursive: true, force: true });
   fs.renameSync(staging, target);
@@ -64,6 +100,12 @@ function stageRelease() {
 }
 
 function pointCurrent(target) {
+  if (process.platform === 'win32') {
+    // Junctions need no Developer Mode; rename cannot replace a directory link.
+    try { fs.unlinkSync(currentLink); } catch (error) { if (error.code !== 'ENOENT') throw error; }
+    fs.symlinkSync(target, currentLink, 'junction');
+    return;
+  }
   const tmpLink = `${currentLink}.tmp-${process.pid}`;
   fs.rmSync(tmpLink, { force: true });
   fs.symlinkSync(target, tmpLink);
@@ -71,20 +113,30 @@ function pointCurrent(target) {
 }
 
 function runInstaller(args) {
+  let bash = 'bash';
+  const env = { ...process.env, SHIPFRAME_SOURCE_DIR: toBashPath(currentLink) };
   if (process.platform === 'win32') {
-    console.error('ShipFrame needs a POSIX shell. On Windows, run it inside WSL: https://learn.microsoft.com/windows/wsl/');
-    return 1;
-  }
-  if (!findBash()) {
+    bash = findWindowsBash();
+    if (!bash) {
+      console.error([
+        'ShipFrame needs Git Bash on Windows.',
+        'Install Git for Windows (https://git-scm.com/download/win) and re-run, set SHIPFRAME_BASH to its bin\\bash.exe,',
+        'or run ShipFrame inside WSL: https://learn.microsoft.com/windows/wsl/',
+      ].join('\n'));
+      return 1;
+    }
+    for (const key of ['HOME', 'XDG_DATA_HOME', 'XDG_STATE_HOME']) if (env[key]) env[key] = toBashPath(env[key]);
+  } else if (!findBash()) {
     console.error('ShipFrame needs bash on PATH.');
     return 1;
   }
   pointCurrent(stageRelease());
-  const installer = path.join(currentLink, 'install.sh');
-  const env = { ...process.env, SHIPFRAME_SOURCE_DIR: currentLink };
+  const installer = toBashPath(path.join(currentLink, 'install.sh'));
   const hasProjectDir = args.includes('--project-dir');
-  const finalArgs = hasProjectDir ? args : ['--project-dir', process.cwd(), ...args];
-  const result = spawnSync('bash', [installer, ...finalArgs], { stdio: 'inherit', env });
+  const finalArgs = hasProjectDir
+    ? args.map((arg, i) => (args[i - 1] === '--project-dir' ? toBashPath(arg) : arg))
+    : ['--project-dir', toBashPath(process.cwd()), ...args];
+  const result = spawnSync(bash, [installer, ...finalArgs], { stdio: 'inherit', env });
   if (result.error) {
     console.error(result.error.message);
     return 1;

@@ -5,6 +5,17 @@
 ### Added
 
 - Prompt router eval: `evals/router/cases.json` holds 126 English, Spanish, and mixed prompts covering all 23 routing intents plus negative and held-out cases, with outcomes taken from the documented fast-path behavior. `node evals/router/run.js` prints per-intent results, a confusion table, misroutes, and accuracy (100% after the router fixes below; 79.5% before), and fails below a 95% threshold or on any `must` misroute. CI runs it on Linux. See `docs/evals.md`.
+- Native Windows support for `npx shipframe install --claude|--codex|--opencode|--agents`
+  from PowerShell or CMD, without WSL. The npm CLI runs `install.sh` with Git for
+  Windows bash (never the WSL `System32\bash.exe` launcher; override with
+  `SHIPFRAME_BASH`), passes forward-slash paths, and points `releases/current` with
+  a directory junction. Under Git Bash the installer requests native symlinks
+  (`MSYS=winsymlinks:nativestrict`) and falls back to copies marked with
+  `.shipframe-copy` when symlinks are not permitted; upgrade and repair refresh
+  them, doctor counts them, and uninstall removes only marked copies. See the
+  Windows section in `docs/install.md`.
+- CI runs the npm CLI test and an `--agents` / `--codex` install, upgrade, doctor,
+  and uninstall smoke check on `windows-latest`.
 
 ### Fixed
 
