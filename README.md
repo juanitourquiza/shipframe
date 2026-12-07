@@ -95,7 +95,7 @@ The full routing table for all 23 intents is in [docs/workflows.md](docs/workflo
 
 - [Installation, targets, diagnostics, and uninstall](docs/install.md)
 - [AGENTS.md-compatible agents](docs/agents.md)
-- [Skills catalog](docs/skills.md) · [Workflows and routing](docs/workflows.md)
+- [Skills catalog](docs/skills.md) · [Workflows and routing](docs/workflows.md) · [Prompt router evals](docs/evals.md)
 - [Task trackers](docs/trackers.md) · [Project profiles](docs/project-profiles.md) · [Technology packs](docs/project-packs.md)
 - [AI PR/MR reviewer](docs/pr-review.md)
 - [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
