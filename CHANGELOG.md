@@ -4,7 +4,7 @@
 
 ### Added
 
-- A Claude plugin directory build (`scripts/build-claude-directory-plugin.py`, branch `claude-directory`): the 44 skills and 11 agents without hooks, the local Playwright MCP server or `bin/`, which the directory accepts only from verified organizations. The release workflow refreshes the branch on every stable tag.
+- A Claude plugin directory build (`scripts/build-claude-directory-plugin.py`, branch `claude-directory`): the 44 skills and 11 agents without hooks, the local Playwright MCP server or `bin/`, which the directory accepts only from verified organizations. It also leaves out bundled scripts (the project-memory skills state the equivalent `git config` commands) and trims `allowed-tools` to Read, Grep, Glob and LS. The release workflow refreshes the branch on every stable tag.
 
 - `PRIVACY.md` and `TERMS.md`: ShipFrame collects nothing; the only network calls are the opt-out npm version check, installs/upgrades, `shipframe star`, and the PR reviewer you configure. The website uses Google Analytics 4.
 

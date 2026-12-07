@@ -19,6 +19,24 @@ if grep -rl "mcp__playwright-test__" "$out/agents" >/dev/null; then
   echo "an agent still needs the local Playwright MCP server" >&2
   exit 1
 fi
+if find "$out" -type f ! -name "*.md" ! -name "*.json" ! -name "*.png" ! -name LICENSE | grep .; then
+  echo "non-Markdown files would be refused by the directory" >&2
+  exit 1
+fi
+if grep -rn "project-memory-state" "$out"; then
+  echo "a skill still points at the bundled state script" >&2
+  exit 1
+fi
+python3 - "$out" <<'PY'
+import pathlib, sys
+safe = {"Read", "Grep", "Glob", "LS"}
+for skill in pathlib.Path(sys.argv[1]).glob("skills/*/SKILL.md"):
+    head = skill.read_text(encoding="utf-8").split("\n---", 1)[0]
+    for line in head.splitlines():
+        if line.startswith("allowed-tools:"):
+            extra = set(line.split(":", 1)[1].split()) - safe
+            assert not extra, f"{skill}: {sorted(extra)}"
+PY
 diff <(cd "$repo_root/skills" && ls -d */ | sort) <(cd "$out/skills" && ls -d */ | sort)
 python3 - "$out/.claude-plugin/plugin.json" "$repo_root/.claude-plugin/plugin.json" <<'PY'
 import json, sys

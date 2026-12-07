@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Build the ShipFrame plugin variant submitted to the Claude plugin directory.
 
-The directory accepts command hooks and local (stdio) MCP servers only from
-Verified organizations, so this variant ships the skills and agents without
-hooks, `.mcp.json`, `bin/`, or the Playwright agents that need the local MCP
-server. The full plugin (with hooks) stays installable from the repository's
+For organizations that are not Verified, the directory refuses command hooks,
+local (stdio) MCP servers, scripts and other non-Markdown files, and
+`allowed-tools` entries beyond Read, Grep, Glob and LS. This variant ships the
+skills and agents without hooks, `.mcp.json`, `bin/`, bundled scripts, or the
+Playwright agents that need the local MCP server, and trims `allowed-tools`
+(tools left out still work; Claude asks for permission instead of
+pre-approving them). The full plugin (with hooks) stays installable from the repository's
 own marketplace. The release workflow publishes this folder to the
 `claude-directory` branch, which the directory tracks.
 """
@@ -23,6 +26,25 @@ EXCLUDED_AGENTS = {
     "playwright-test-planner.md",
 }
 
+# Pre-approved tools the directory accepts from organizations that are not Verified.
+DIRECTORY_SAFE_TOOLS = ("Read", "Grep", "Glob", "LS")
+
+# project-memory-state.sh only reads and writes one local Git config key; the
+# directory build states the equivalent git commands instead of shipping it.
+STATE_KEY = "shipframe.memory.setup"
+STATE_GET = f"`git -C <repo-root> config --local --get {STATE_KEY}` (empty means `unconfigured`)"
+SCRIPT_REWRITES = (
+    (" (or invoke `project-memory-state.sh status <repo-root>` from the installed skill bundle)", ""),
+    (
+        "Resolve this invoked skill's installed directory, read its `scripts/project-memory-state.sh`, "
+        "and run it with `bash ... status <repo-root>`.",
+        f"Read the local state with {STATE_GET}; otherwise it is `enabled` or `declined`. Record a choice "
+        f"with `git -C <repo-root> config --local --replace-all {STATE_KEY} <declined|enabled>` and clear it "
+        f"with `git -C <repo-root> config --local --unset-all {STATE_KEY}`.",
+    ),
+    ("`project-memory-state.sh status <repo-root>`", STATE_GET),
+)
+
 README = """# ShipFrame (Claude plugin directory build)
 
 AI coding workflows for teams that plan, prove, and ship: {skills} skills and
@@ -32,8 +54,9 @@ evidence.
 
 This branch is generated from https://github.com/juanitourquiza/shipframe by
 `scripts/build-claude-directory-plugin.py` on every release. It leaves out the
-prompt-routing hooks and the local Playwright MCP server, which the Claude
-directory accepts only from verified organizations. For the full plugin:
+prompt-routing hooks, the local Playwright MCP server, bundled scripts and
+pre-approved tools beyond Read/Grep/Glob/LS, which the Claude directory accepts
+only from verified organizations. For the full plugin:
 
 ```
 /plugin marketplace add juanitourquiza/shipframe
@@ -42,6 +65,29 @@ directory accepts only from verified organizations. For the full plugin:
 
 Do not edit this branch by hand; changes go to `main`.
 """
+
+
+def trim_allowed_tools(text: str) -> str:
+    lines = text.split("\n")
+    if not lines or lines[0] != "---":
+        return text
+    for index, line in enumerate(lines[1:], start=1):
+        if line == "---":
+            break
+        if line.startswith("allowed-tools:"):
+            kept = [tool for tool in line.split(":", 1)[1].split() if tool in DIRECTORY_SAFE_TOOLS]
+            if kept:
+                lines[index] = "allowed-tools: " + " ".join(kept)
+            else:
+                del lines[index]
+            break
+    return "\n".join(lines)
+
+
+def adapt_skill(text: str) -> str:
+    for old, new in SCRIPT_REWRITES:
+        text = text.replace(old, new)
+    return trim_allowed_tools(text)
 
 
 def repo_root() -> Path:
@@ -62,8 +108,12 @@ def build(output: Path) -> Path:
     (output / ".claude-plugin" / "plugin.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     shutil.copy2(root / ".claude-plugin" / "icon.png", output / ".claude-plugin" / "icon.png")
 
-    ignore = shutil.ignore_patterns(".DS_Store", "__pycache__", "*.pyc")
-    shutil.copytree(root / "skills", output / "skills", ignore=ignore)
+    # Markdown only: the directory refuses scripts and other restricted files.
+    for source in sorted((root / "skills").rglob("*.md")):
+        target = output / "skills" / source.relative_to(root / "skills")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        text = source.read_text(encoding="utf-8")
+        target.write_text(adapt_skill(text) if source.name == "SKILL.md" else text, encoding="utf-8")
     (output / "agents").mkdir()
     agents = sorted(p for p in (root / "agents").glob("*.md") if p.name not in EXCLUDED_AGENTS)
     for agent in agents:
