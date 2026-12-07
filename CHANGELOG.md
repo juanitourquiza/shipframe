@@ -2,10 +2,13 @@
 
 ## Unreleased
 
+## v1.4.2 — 2026-12-07
+
 ### Changed
 
 - New ShipFrame logo — a ship inside a frame — in the README (light/dark), the OpenAI/Codex plugin bundle icon, and `docs/assets/brand/` with usage notes in `docs/brand.md`.
 - README: universal lockup (readable on light and dark) and a "How it fits together" diagram of the hooks, orchestrator, agents, review, evidence and PR.
+- Release workflow: the Homebrew tap and landing bump jobs finish green with a notice when they already match the tag.
 
 ## v1.4.1 — 2026-12-07
 
