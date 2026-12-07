@@ -37,6 +37,20 @@ for skill in pathlib.Path(sys.argv[1]).glob("skills/*/SKILL.md"):
             extra = set(line.split(":", 1)[1].split()) - safe
             assert not extra, f"{skill}: {sorted(extra)}"
 PY
+# Agent and skill frontmatter: one plain `key: value` line per entry, no `skills` key.
+python3 - "$out" <<'PY'
+import pathlib, re, sys
+root = pathlib.Path(sys.argv[1])
+for path in list(root.glob("agents/*.md")) + list(root.glob("skills/*/SKILL.md")):
+    lines = path.read_text(encoding="utf-8").split("\n")
+    assert lines[0] == "---", path
+    head = lines[1:lines.index("---", 1)]
+    for line in head:
+        assert re.match(r"^[a-z][a-z-]*: \S", line), f"{path}: {line!r}"
+    keys = [line.split(":", 1)[0] for line in head]
+    assert "skills" not in keys, path
+    assert {"name", "description"} <= set(keys), path
+PY
 diff <(cd "$repo_root/skills" && ls -d */ | sort) <(cd "$out/skills" && ls -d */ | sort)
 python3 - "$out/.claude-plugin/plugin.json" "$repo_root/.claude-plugin/plugin.json" <<'PY'
 import json, sys
