@@ -297,14 +297,12 @@ the base ShipFrame toolkit and the `shipframe` wrapper; use the `herdr plugin in
 
 ### ChatGPT/Codex curated plugin
 
-The repository builds a curated ChatGPT/Codex plugin bundle with 32 selected
-skills from the full toolkit. The source of truth remains `skills/`; the build
-script copies the curated subset into a temporary bundle with the Codex CLI
-prompt fast-path hook. It does not include MCP servers, apps, Claude hooks, or
-OpenCode/Claude agents. Codex runs its bundled hook only after the user reviews
-and trusts the hook definition. The live ChatGPT plugin is an independent
-publication surface: its existing listing still reflects the previously
-submitted 24-skill bundle until a separate plugin update is submitted.
+The repository builds a ChatGPT/Codex plugin bundle with every skill in
+`skills/`. It is skills-only: the OpenAI plugin directory rejects packages with
+hooks, so the bundle carries no hooks, MCP servers, apps, or agents. Codex CLI
+users who want the prompt fast-path hook install it with
+`shipframe install --codex`. The live ChatGPT listing changes only when a new
+bundle is uploaded and approved in the OpenAI plugin portal.
 The shared local heuristic covers common English and Spanish prompts; its
 `bypass` / `suggest` / `route` result is a best-effort nudge, never enforcement.
 

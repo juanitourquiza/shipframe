@@ -3,7 +3,7 @@
 **Status:** v1.6.0 update packet (prepared 2026-12-07). The public plugin URL below was published for an earlier 24-skill bundle; do not claim the v1.6.0 bundle is live until the portal confirms the upload.<br>
 **Publisher:** Juan Urquiza  
 **Prepared on:** 2026-12-07<br>
-**Scope:** Skills-only plugin with every canonical ShipFrame skill (44) plus the advisory Codex CLI prompt hook. ChatGPT web hook execution is not claimed.
+**Scope:** Skills-only plugin with every canonical ShipFrame skill (44). No hooks: the portal rejects packages that contain them.
 
 This packet is intentionally conservative: do not claim that ShipFrame is official, OpenAI verified, or OpenAI endorsed. Only describe the plugin as published/available when the portal or public URL confirms that status.
 
@@ -29,7 +29,7 @@ dist/openai-plugin/shipframe/
 dist/openai-plugin/shipframe-openai-plugin.zip
 ```
 
-Validate the expanded bundle. `./tests/test-openai-plugin-build.sh` checks the manifest, icons, hook and skill count, and when the `codex` CLI is installed it also installs the bundle from a temporary local marketplace. If the Codex plugin-creator validator is installed, run it too:
+Validate the expanded bundle. `./tests/test-openai-plugin-build.sh` checks the manifest, icons, policy URLs, the absence of hooks and the skill set, and when the `codex` CLI is installed it also installs the bundle from a temporary local marketplace. If the Codex plugin-creator validator is installed, run it too:
 
 ```bash
 python3 ~/.codex/skills/.system/plugin-creator/scripts/validate_plugin.py dist/openai-plugin/shipframe
@@ -41,7 +41,7 @@ If the local Python environment does not have PyYAML available, run the same val
 uv run --with pyyaml python ~/.codex/skills/.system/plugin-creator/scripts/validate_plugin.py dist/openai-plugin/shipframe
 ```
 
-The bundle contains every canonical skill. The build script also copies `hooks/hooks.json` for the Codex CLI `UserPromptSubmit` hook; Codex discovers that conventional hook path, and the hook remains advisory until user trust. ChatGPT web hook execution is not claimed. The current bundle does not include MCP servers, apps, Claude hooks, or OpenCode/Claude agent files. The build writes square PNG assets for `interface.composerIcon` and `interface.logo`.
+The bundle contains every canonical skill and nothing else: no hooks (the portal blocks them), MCP servers, apps, or agent files. The manifest sets `supportURL`, `privacyPolicyURL` (`PRIVACY.md`) and `termsOfServiceURL` (`TERMS.md`), which the portal requires. The build writes square PNG assets for `interface.composerIcon` and `interface.logo`.
 
 ### Optional local marketplace smoke test
 
@@ -125,6 +125,9 @@ codex plugin list --json
 | Publisher | Juan Urquiza |
 | Short description | Plan, prove, and ship code |
 | Website | https://shipframe.hackeruna.com/ |
+| Support | https://github.com/juanitourquiza/shipframe/issues |
+| Privacy policy | https://github.com/juanitourquiza/shipframe/blob/main/PRIVACY.md |
+| Terms of service | https://github.com/juanitourquiza/shipframe/blob/main/TERMS.md |
 | Repository | https://github.com/juanitourquiza/shipframe |
 | License | MIT |
 | Category | Productivity |
@@ -459,7 +462,7 @@ ShipFrame v1.6.0 plugin update.
 
 This update expands the existing skills-only plugin from 24 to 44 ShipFrame skills. New: security-review, security-hardening, e2e-verify, dependency-upgrade, api-contract-review, incident-response, memory-curator, project-memory-init, create-task, create-issue (GitHub/GitLab/Jira/Linear/ClickUp/Markdown trackers), design-expert, design-system-docs, design-system-setup, domain-modeling, live-docs, planning-features, and the wiki-init/wiki-query/wiki-sync/wiki-forge project-wiki workflows.
 
-The bundle includes no MCP server, app UI, external authentication, or private data access. The Codex CLI prompt hook is advisory and runs only after the user trusts it. Reviewers can run the included positive and negative test cases against a sample repository without credentials.
+The bundle includes no MCP server, app UI, external authentication, or private data access. Reviewers can run the included positive and negative test cases against a sample repository without credentials.
 ```
 
 ## Post-submit status text

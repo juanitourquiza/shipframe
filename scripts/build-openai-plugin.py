@@ -19,6 +19,9 @@ PUBLISHER = "Juan Urquiza"
 WEBSITE = "https://shipframe.hackeruna.com/"
 REPOSITORY = "https://github.com/juanitourquiza/shipframe"
 LICENSE = "MIT"
+SUPPORT_URL = "https://github.com/juanitourquiza/shipframe/issues"
+PRIVACY_URL = "https://github.com/juanitourquiza/shipframe/blob/main/PRIVACY.md"
+TERMS_URL = "https://github.com/juanitourquiza/shipframe/blob/main/TERMS.md"
 ICON_SIZE = 512
 # Every canonical skill ships, so the bundle never drifts behind skills/ again.
 def curated_skills(root: Path) -> list[str]:
@@ -88,8 +91,11 @@ def manifest(version: str) -> dict[str, object]:
             ),
             "developerName": PUBLISHER,
             "category": "Productivity",
-            "capabilities": ["Skills", "Prompt routing", "Code review", "Planning", "TDD", "Security", "Accessibility", "Release evidence", "Evidence audit", "Proof runner", "Project wiki"],
+            "capabilities": ["Skills", "Code review", "Planning", "TDD", "Security", "Accessibility", "Release evidence", "Evidence audit", "Proof runner", "Project wiki"],
             "websiteURL": WEBSITE,
+            "supportURL": SUPPORT_URL,
+            "privacyPolicyURL": PRIVACY_URL,
+            "termsOfServiceURL": TERMS_URL,
             "composerIcon": "./assets/icon.png",
             "logo": "./assets/logo.png",
             "defaultPrompt": [
@@ -178,7 +184,6 @@ def build() -> tuple[Path, Path | None]:
 
     (bundle_root / ".codex-plugin").mkdir(parents=True)
     (bundle_root / "skills").mkdir()
-    (bundle_root / "hooks").mkdir()
     with (bundle_root / ".codex-plugin" / "plugin.json").open("w", encoding="utf-8") as fh:
         json.dump(manifest(read_version(root)), fh, indent=2)
         fh.write("\n")
@@ -186,9 +191,8 @@ def build() -> tuple[Path, Path | None]:
     for skill_name in curated_skills(root):
         copy_skill(root, bundle_root, skill_name)
 
-    for hook_file in ("codex-prompt-router.cjs", "prompt-router-core.cjs"):
-        shutil.copy2(root / "hooks" / hook_file, bundle_root / "hooks" / hook_file)
-    shutil.copy2(root / "hooks" / "codex-hooks.json", bundle_root / "hooks" / "hooks.json")
+    # The OpenAI plugin directory rejects packages that contain hooks; the
+    # Codex CLI prompt hook ships through `shipframe install --codex` instead.
 
     write_assets(bundle_root)
 
