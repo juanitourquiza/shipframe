@@ -9,6 +9,7 @@
 ### Changed
 
 - The ChatGPT/Codex plugin bundle no longer contains the Codex prompt hook (the OpenAI plugin directory rejects hooks; `shipframe install --codex` still installs it) and declares support, privacy-policy and terms URLs.
+- The release job that bumps the Hermes plugin catalog writes the branch and commit through the GitHub REST API instead of syncing the fork, so its token needs only `public_repo` (syncing upstream workflow changes required the `workflow` scope and failed for v1.6.0).
 
 ## v1.6.0 — 2026-12-07
 

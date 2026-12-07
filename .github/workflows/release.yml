@@ -184,20 +184,19 @@ jobs:
           login="$(gh api user --jq .login)"
           fork="${login}/hermes-agent"
           gh repo fork NousResearch/hermes-agent --clone=false >/dev/null 2>&1 || true
-          gh repo sync "$fork" --source NousResearch/hermes-agent --branch main
-          gh auth setup-git
-          gh repo clone "$fork" hermes -- --depth 1 --filter=blob:none --sparse
-          cd hermes
-          git sparse-checkout set plugin-catalog
+          # Work through the REST API instead of syncing and pushing the fork:
+          # upstream commits touch .github/workflows, and moving those into the
+          # fork would need the extra `workflow` scope. The PR diff is computed
+          # against upstream, so a stale fork main only changes the merge base.
           branch="catalog/shipframe-${version//./-}"
-          git switch -c "$branch"
           file=plugin-catalog/shipframe.yaml
-          if ! grep -q '^sha: ' "$file" || ! grep -q '^version: ' "$file"; then
+          current="$(gh api "repos/NousResearch/hermes-agent/contents/${file}" --jq .content | base64 -d)"
+          if ! grep -q '^sha: ' <<<"$current" || ! grep -q '^version: ' <<<"$current"; then
             echo "::error::${file} has no top-level sha/version lines; update the bump job."
             exit 1
           fi
-          sed -i -E "s/^sha: .*/sha: ${sha}/; s/^version: .*/version: \"${version}\"/" "$file"
-          if git diff --quiet; then
+          updated="$(sed -E "s/^sha: .*/sha: ${sha}/; s/^version: .*/version: \"${version}\"/" <<<"$current")"
+          if [ "$updated" = "$current" ]; then
             echo "::notice::The Hermes catalog already pins ${TAG}; nothing to bump."
             exit 0
           fi
@@ -206,9 +205,14 @@ jobs:
             echo "::notice::Hermes catalog PR already open: ${existing}"
             exit 0
           fi
-          git -c user.name="shipframe-release" -c user.email="shipframe-release@users.noreply.github.com" \
-            commit -am "plugin-catalog: shipframe ${version}"
-          git push -f -u origin "$branch"
+          base="$(gh api "repos/${fork}/git/ref/heads/main" --jq .object.sha)"
+          gh api -X POST "repos/${fork}/git/refs" -f "ref=refs/heads/${branch}" -f "sha=${base}" >/dev/null 2>&1 \
+            || gh api -X PATCH "repos/${fork}/git/refs/heads/${branch}" -f "sha=${base}" -F force=true >/dev/null
+          blob="$(gh api "repos/${fork}/contents/${file}?ref=${branch}" --jq .sha 2>/dev/null || true)"
+          args=(-X PUT "repos/${fork}/contents/${file}" -f "message=plugin-catalog: shipframe ${version}"
+            -f "branch=${branch}" -f "content=$(printf '%s\n' "$updated" | base64 -w0)")
+          [ -n "$blob" ] && [ "$blob" != null ] && args+=(-f "sha=${blob}")
+          gh api "${args[@]}" >/dev/null
           notes_url="https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG}"
           body="Sha-bump the existing \`shipframe\` catalog entry to the ${TAG} release.
 
