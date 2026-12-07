@@ -147,6 +147,10 @@ jobs:
           assert n1 == 1 and n2 == 1, (n1, n2)
           open(path, "w").write(s)
           PY
+          if git diff --quiet; then
+            echo "::notice::The tap already points to ${TAG}; nothing to bump."
+            exit 0
+          fi
           git -c user.name="shipframe-release" -c user.email="shipframe-release@users.noreply.github.com" \
             commit -am "chore: update formula to ${TAG}"
           git push -u origin "$branch"
@@ -174,6 +178,10 @@ jobs:
           sed -i -E "s/(version: ')[^']+(')/\1${version}\2/" src/app/core/site.config.ts
           sed -i -E "s/(SITE\.version\)\.toBe\(')[^']+('\))/\1${version}\2/" src/app/core/*.spec.ts
           sed -i -E "s/^(Current version: )v[0-9][^ ]*/\1${TAG}/; s/(\*\*Current version:\*\* )v[0-9][^ ]*/\1${TAG}/" public/llms.txt
+          if git diff --quiet; then
+            echo "::notice::The landing already reports ${version}; nothing to bump."
+            exit 0
+          fi
           git -c user.name="shipframe-release" -c user.email="shipframe-release@users.noreply.github.com" \
             commit -am "chore: report stable version ${version}"
           git push -u origin "$branch"
