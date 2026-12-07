@@ -22,6 +22,8 @@ export XDG_STATE_HOME="$TMP/state"
 export XDG_DATA_HOME="$TMP/data"
 mkdir -p "$HOME" "$TMP/bin"
 export PATH="$TMP/bin:$PATH"
+# Keep tests offline; the update check has its own case below.
+export SHIPFRAME_NO_UPDATE_CHECK=1
 
 cat > "$TMP/bin/claude" <<'SH'
 #!/usr/bin/env bash
@@ -271,6 +273,17 @@ grep -q 'OpenCode prompt-router plugin is disabled' "$TMP/shipframe-doctor-openc
 printf '{"plugins":["-shipframe.*","shipframe.prompt-router"]}\n' > "$HOME/.config/opencode/opencode.json"
 "$ROOT/install.sh" --doctor --opencode >"$TMP/shipframe-doctor-opencode-enabled.log" 2>&1
 grep -q 'OpenCode prompt-router plugin is installed and passes adapter checks' "$TMP/shipframe-doctor-opencode-enabled.log"
+# Update check: newer, current, and unreachable registry (silent).
+printf '{"version":"99.0.0"}' > "$TMP/latest-newer.json"
+printf '{"version":"%s"}' "$(node -p "require('$ROOT/.claude-plugin/plugin.json').version")" > "$TMP/latest-same.json"
+SHIPFRAME_NO_UPDATE_CHECK='' SHIPFRAME_UPDATE_CHECK_URL="file://$TMP/latest-newer.json" "$ROOT/install.sh" --doctor --codex >"$TMP/doctor-update-newer.log" 2>&1
+grep -q 'ShipFrame 99.0.0 is available' "$TMP/doctor-update-newer.log"
+SHIPFRAME_NO_UPDATE_CHECK='' SHIPFRAME_UPDATE_CHECK_URL="file://$TMP/latest-same.json" "$ROOT/install.sh" --doctor --codex >"$TMP/doctor-update-same.log" 2>&1
+grep -q 'is up to date' "$TMP/doctor-update-same.log"
+SHIPFRAME_NO_UPDATE_CHECK='' SHIPFRAME_UPDATE_CHECK_URL="file://$TMP/missing.json" "$ROOT/install.sh" --doctor --codex >"$TMP/doctor-update-offline.log" 2>&1
+if grep -Eq 'is available|is up to date' "$TMP/doctor-update-offline.log"; then echo 'update check should be silent offline' >&2; exit 1; fi
+SHIPFRAME_NO_UPDATE_CHECK=1 SHIPFRAME_UPDATE_CHECK_URL="file://$TMP/latest-newer.json" "$ROOT/install.sh" --doctor --codex >"$TMP/doctor-update-optout.log" 2>&1
+if grep -Eq 'is available|is up to date' "$TMP/doctor-update-optout.log"; then echo 'SHIPFRAME_NO_UPDATE_CHECK=1 should disable the update check' >&2; exit 1; fi
 
 # Repair backs up existing Claude settings before replacing them.
 mkdir -p "$HOME/.claude"

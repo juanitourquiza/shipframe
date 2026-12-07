@@ -618,10 +618,36 @@ check_opencode_router() {
   esac
 }
 
+# Compare the installed version with npm's `latest`. Read-only, 3-second limit,
+# no identifiers sent; silent when offline. Opt out with SHIPFRAME_NO_UPDATE_CHECK=1.
+check_latest_version() {
+  [ "${SHIPFRAME_NO_UPDATE_CHECK:-}" = "1" ] && return 0
+  command_exists curl || return 0
+  command_exists node || return 0
+  local url="${SHIPFRAME_UPDATE_CHECK_URL:-https://registry.npmjs.org/shipframe/latest}"
+  local body installed result
+  body="$(curl -fsSL --max-time 3 "$url" 2>/dev/null)" || return 0
+  installed="$(plugin_version)"
+  result="$(node -e '
+const [body, installed] = process.argv.slice(1);
+let latest; try { latest = JSON.parse(body).version; } catch { process.exit(0); }
+const parse = (v) => (/^(\d+)\.(\d+)\.(\d+)$/.exec(v || "") || []).slice(1).map(Number);
+const a = parse(latest), b = parse(installed);
+if (a.length !== 3 || b.length !== 3) process.exit(0);
+for (let i = 0; i < 3; i++) { if (a[i] !== b[i]) { console.log((a[i] > b[i] ? "newer|" : "current|") + latest); process.exit(0); } }
+console.log("current|" + latest);
+' "$body" "$installed" 2>/dev/null)" || return 0
+  case "$result" in
+    newer\|*) report_warn "ShipFrame ${result#newer|} is available (installed $installed); upgrade: brew upgrade shipframe && shipframe upgrade, or npx shipframe@latest upgrade" ;;
+    current\|*) report_ok "ShipFrame $installed is up to date" ;;
+  esac
+}
+
 environment_doctor() {
   local local_profile_count profile
   resolve_source_dir
   status_counts_ok=0; status_counts_warn=0; status_counts_err=0
+  check_latest_version
   case "$TARGET" in
     claude|all) doctor_bin claude "Claude Code" ;;
   esac
