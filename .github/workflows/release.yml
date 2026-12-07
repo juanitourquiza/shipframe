@@ -160,6 +160,96 @@ jobs:
             --body "Automated bump from the ShipFrame release workflow for ${TAG}. CI audits and installs the formula from source." \
             --base main --head "$branch"
 
+  bump-hermes:
+    needs: github-release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Open a sha-bump PR on the Hermes plugin catalog
+        env:
+          # Classic PAT with public_repo: fine-grained tokens cannot open PRs on
+          # repositories owned by someone else. Without it, the post-release
+          # issue lists the manual steps instead.
+          GH_TOKEN: ${{ secrets.HERMES_CATALOG_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::notice::HERMES_CATALOG_TOKEN is not set; the post-release issue lists the Hermes catalog bump."
+            exit 0
+          fi
+          case "$TAG" in *-*) echo "::notice::Pre-release ${TAG}; the Hermes catalog only tracks stable releases."; exit 0 ;; esac
+          version="${TAG#v}"
+          sha="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${TAG}" --jq .sha)"
+          fork="${GITHUB_REPOSITORY_OWNER}/hermes-agent"
+          gh repo fork NousResearch/hermes-agent --clone=false >/dev/null 2>&1 || true
+          gh repo sync "$fork" --source NousResearch/hermes-agent --branch main
+          gh auth setup-git
+          gh repo clone "$fork" hermes -- --depth 1 --filter=blob:none --sparse
+          cd hermes
+          git sparse-checkout set plugin-catalog
+          branch="catalog/shipframe-${version//./-}"
+          git switch -c "$branch"
+          file=plugin-catalog/shipframe.yaml
+          sed -i -E "s/^sha: .*/sha: ${sha}/; s/^version: .*/version: \"${version}\"/" "$file"
+          if git diff --quiet; then
+            echo "::notice::The Hermes catalog already pins ${TAG}; nothing to bump."
+            exit 0
+          fi
+          git -c user.name="shipframe-release" -c user.email="shipframe-release@users.noreply.github.com" \
+            commit -am "plugin-catalog: shipframe ${version}"
+          git push -f -u origin "$branch"
+          notes_url="https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG}"
+          body="Sha-bump the existing \`shipframe\` catalog entry to the ${TAG} release.
+
+          **Source:** ${notes_url} (commit \`${sha}\`)
+
+          The plugin surface is unchanged: a \`plugin.yaml\` manifest plus a dependency-free Python entrypoint that registers every skill through \`ctx.register_skill\` — no tools, hooks, middleware, or env vars; no network calls, no processes, no telemetry, no self-updater. Release notes: ${notes_url}
+
+          No other catalog entries are touched."
+          gh pr create -R NousResearch/hermes-agent --base main --head "${GITHUB_REPOSITORY_OWNER}:${branch}" \
+            --title "plugin-catalog: shipframe ${version}" --body "$body"
+
+  post-release-checklist:
+    needs: [github-release, npm-publish, bump-tap, bump-landing, bump-hermes]
+    if: ${{ always() && needs.github-release.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open the post-release checklist issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NPM: ${{ needs.npm-publish.result }}
+          TAP: ${{ needs.bump-tap.result }}
+          LANDING: ${{ needs.bump-landing.result }}
+          HERMES: ${{ needs.bump-hermes.result }}
+        run: |
+          case "$TAG" in *-*) echo "::notice::Pre-release ${TAG}; no post-release checklist."; exit 0 ;; esac
+          version="${TAG#v}"
+          title="Post-release ${TAG}: update every platform"
+          if gh issue list -R "$GITHUB_REPOSITORY" --state all --search "\"${title}\" in:title" --json number --jq 'length' | grep -qv '^0$'; then
+            echo "::notice::The checklist issue for ${TAG} already exists."
+            exit 0
+          fi
+          cat > checklist.md <<EOF
+          Automated jobs: npm \`${NPM}\`, Homebrew tap PR \`${TAP}\`, landing PR \`${LANDING}\`, Hermes catalog PR \`${HERMES}\`.
+
+          ### Publish
+          - [ ] npm shows \`${version}\` as latest: \`npm view shipframe version\`
+          - [ ] Merge the Homebrew tap bump PR (juanitourquiza/homebrew-shipframe) after CI passes
+          - [ ] Merge the landing bump PR (juanitourquiza/landing-shipframe); check \`/llms.txt\` reports ${TAG}
+          - [ ] Hermes catalog: PR \`plugin-catalog: shipframe ${version}\` open on NousResearch/hermes-agent (if the job skipped, bump \`sha\` and \`version\` in \`plugin-catalog/shipframe.yaml\` by hand), then follow it to merge
+          - [ ] ChatGPT/Codex curated plugin: regenerate the bundle and resubmit if skills changed (\`docs/openai-plugin-submission.md\`)
+
+          ### Update your own installs
+          - [ ] Homebrew: \`brew update && brew upgrade shipframe && shipframe upgrade\`
+          - [ ] Claude Code plugin: \`claude plugin marketplace update shipframe && claude plugin update shipframe@shipframe\`
+          - [ ] Hermes (after the catalog PR merges): \`hermes plugins update shipframe\`
+          - [ ] Herdr: \`herdr plugin update\`
+          - [ ] Check: \`shipframe --version\` and \`shipframe doctor\`
+
+          Close this issue when every box is checked.
+          EOF
+          gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body-file checklist.md --assignee "$GITHUB_REPOSITORY_OWNER"
+
   bump-landing:
     needs: github-release
     runs-on: ubuntu-latest

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## v1.5.0 — 2026-12-07
+
+### Added
+
+- `shipframe doctor` says when a newer ShipFrame is on npm and how to upgrade. It is a single read-only request to the public npm registry with a 3-second limit, sends no identifiers, stays silent offline, and is disabled with `SHIPFRAME_NO_UPDATE_CHECK=1`.
+- Release workflow: a sha-bump PR on the Hermes plugin catalog (needs the `HERMES_CATALOG_TOKEN` secret) and, for stable tags, a post-release checklist issue to update every platform and the maintainer's own installs.
+
 ## v1.4.2 — 2026-12-07
 
 ### Changed

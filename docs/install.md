@@ -158,6 +158,18 @@ One-line installs refresh the cached checkout to the latest release tag first.
 Homebrew and npm users upgrade the package (`brew upgrade shipframe`,
 `npx shipframe@latest upgrade`) and the command re-links every target.
 
+`shipframe doctor` tells you when npm has a newer release. The check is one
+read-only request to the public npm registry (3-second limit, no identifiers);
+it stays silent offline and is turned off with `SHIPFRAME_NO_UPDATE_CHECK=1`.
+
+Other surfaces update on their own command:
+
+| Installed with | Update |
+|---|---|
+| Claude Code plugin | `claude plugin marketplace update shipframe && claude plugin update shipframe@shipframe` |
+| Hermes catalog | `hermes plugins update shipframe` (picks up a release once the catalog sha is bumped) |
+| Herdr plugin | `herdr plugin update` |
+
 ## Diagnostics, repair, and uninstall
 
 ```bash
