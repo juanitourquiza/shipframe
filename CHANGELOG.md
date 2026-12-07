@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Prompt router eval: `evals/router/cases.json` holds 117 English, Spanish, and mixed prompts covering all 23 routing intents plus negative cases, with outcomes taken from the documented fast-path behavior. `node evals/router/run.js` prints per-intent results, a confusion table, misroutes, and accuracy (currently 79.5%), and fails below a 75% threshold or on any `must` misroute. CI runs it on Linux. See `docs/evals.md`.
+
+### Fixed
+
+- The prompt fast path routed "Don't use ShipFrame ..." / "No uses ShipFrame ..." prompts because it matched "use ShipFrame". Declining ShipFrame (`don't use`, `do not use`, `never use`, `without`, `no uses`, `sin`) now bypasses routing.
+- The Spanish imperatives `despliega`, `migra`, and `refactoriza` now count as work verbs, like `arregla` and `revisa` already did.
+
 ## v1.3.1 — 2026-12-06
 
 ### Fixed

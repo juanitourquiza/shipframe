@@ -1,8 +1,9 @@
 'use strict';
 
-const ROUTE_ACTION = /\b(implement|build|create|add|change|modify|fix|debug|refactor|review|test|ship|deploy|release|migrate|integrate|upgrade|upgrading|curate|set up|setup|initialize|initialise|inicia|iniciar|inicializar|inicializa|configurar|configura|preparar|prepara|analyze|scan|respond|verify|harden|hardening|secure|endurecer|endurecimiento|refuerza|reforzar|proteger|implementar|implementa|construir|crear|agregar|agrega|cambiar|modificar|arreglar|arregla|corregir|corrige|depurar|depura|refactorizar|revisar|revisa|probar|prueba|desplegar|publicar|migrar|integrar|actualizar|actualiza|subir|organizar|organiza|analizar|analiza|escanear|responder|responde|verificar|verifica)\b/i;
+const ROUTE_ACTION = /\b(implement|build|create|add|change|modify|fix|debug|refactor|review|test|ship|deploy|release|migrate|integrate|upgrade|upgrading|curate|set up|setup|initialize|initialise|inicia|iniciar|inicializar|inicializa|configurar|configura|preparar|prepara|analyze|scan|respond|verify|harden|hardening|secure|endurecer|endurecimiento|refuerza|reforzar|proteger|implementar|implementa|construir|crear|agregar|agrega|cambiar|modificar|arreglar|arregla|corregir|corrige|depurar|depura|refactorizar|refactoriza|revisar|revisa|probar|prueba|desplegar|despliega|publicar|migrar|migra|integrar|actualizar|actualiza|subir|organizar|organiza|analizar|analiza|escanear|responder|responde|verificar|verifica)\b/i;
 const WORK_CONTEXT = /\b(repo(?:sitory)?|code(?:base)?|code|diff|project|feature|bug|regression|tests?|pull request|pr|release|deploy|mcp|api|workflow|specs?|retro|security|vulnerabilit(?:y|ies)|dependencies|dependency|e2e|end[- ]to[- ]end|browser|contract|incident|outage|memory|repositorio|c[oó]digo|proyecto|funcionalidad|error|regresi[oó]n|pruebas?|cambio|implementaci[oó]n|lanzamiento|despliegue|retrospectiva|seguridad|vulnerabilidades|dependencias|incidente|ca[ií]da|memoria|contrato|navegador)\b/i;
 const EXPLICIT_SKILL = /(?:^|\s)(?:\$[\w:-]+|\/shipframe:[\w-]+)(?:\s|$)/i;
+const DECLINE_SHIPFRAME = /\b(?:(?:don['’]?t|do not|never|no|nunca)\s+(?:use|using|uses|usar|utilices|utilizar)|without|sin)\s+shipframe\b/i;
 const GREETING = /^(?:hi|hello|hey|hola|buenos d[ií]as|buenas tardes|buenas noches|gracias|thanks|thank you)[!.\s]*$/i;
 const SIMPLE_QUESTION = /^(?:what|who|when|where|why|how|qué|que|qui[eé]n|cu[aá]ndo|d[oó]nde|por qu[eé]|c[oó]mo)\b/i;
 
@@ -10,6 +11,10 @@ function classifyPrompt(value) {
   const prompt = typeof value === 'string' ? value.trim() : '';
   if (!prompt || GREETING.test(prompt) || EXPLICIT_SKILL.test(prompt)) {
     return { decision: 'bypass', reason: 'ordinary-or-explicit-skill' };
+  }
+
+  if (DECLINE_SHIPFRAME.test(prompt)) {
+    return { decision: 'bypass', reason: 'declined-shipframe' };
   }
 
   if (/\b(use|using|with|utili[cz](?:a|ando|ar|emos|e)|usa|usar|usando|con)\s+shipframe\b/i.test(prompt) || /\bshipframe\b/i.test(prompt) && /\b(please|por favor|workflow|flujo|proceso)\b/i.test(prompt)) {
