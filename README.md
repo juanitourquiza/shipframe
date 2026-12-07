@@ -27,7 +27,7 @@ Pick your agent and run one command:
 
 | Agent | Install |
 |---|---|
-| Claude Code | `npx shipframe install --claude` |
+| Claude Code | `/plugin install shipframe --marketplace juanitourquiza/shipframe` or `npx shipframe install --claude` |
 | Codex CLI | `npx shipframe install --codex` |
 | OpenCode | `npx shipframe install --opencode` |
 | Cursor, Gemini CLI, Copilot, Windsurf, Cline, … | `npx shipframe install --agents` (run inside your project) |

@@ -12,6 +12,7 @@ manifest="$bundle/.codex-plugin/plugin.json"
 
 [[ -f "$manifest" ]]
 [[ -f "$tmp_dir/shipframe-openai-plugin.zip" ]]
+python3 -c 'import sys,zipfile; n=zipfile.ZipFile(sys.argv[1]).namelist(); assert ".codex-plugin/plugin.json" in n, n[:5]' "$tmp_dir/shipframe-openai-plugin.zip"
 [[ -f "$bundle/assets/icon.png" ]]
 [[ -f "$bundle/assets/logo.png" ]]
 [[ -f "$bundle/hooks/hooks.json" ]]
@@ -38,6 +39,9 @@ assert manifest["interface"]["developerName"] == "Juan Urquiza"
 assert manifest["interface"]["composerIcon"] == "./assets/icon.png"
 assert manifest["interface"]["logo"] == "./assets/logo.png"
 assert len(manifest["interface"]["defaultPrompt"]) <= 3
+assert len(manifest["interface"]["displayName"]) <= 30
+assert len(manifest["interface"]["shortDescription"]) <= 30
+assert len(manifest["interface"]["longDescription"]) <= 4000
 assert "mcpServers" not in manifest
 assert "apps" not in manifest
 assert png_dimensions(sys.argv[2]) == (512, 512)
@@ -47,47 +51,29 @@ assert "UserPromptSubmit" in hooks["hooks"]
 assert "${PLUGIN_ROOT}" in hooks["hooks"]["UserPromptSubmit"][0]["hooks"][0]["command"]
 PY
 
-expected_skills=(
-  project-memory-refresh
-  feature-discovery
-  plan-expert
-  implement-task
-  code-review
-  create-pr
-  bug-diagnosis
-  release-checklist
-  project-profile
-  project-release
-  deploy-evidence
-  evidence-audit
-  proof-runner
-  handoff
-  init-project
-  codebase-design
-  tdd
-  research
-  frontend-release
-  backend-release
-  a11y-auditor
-  client-copy-review
-  mcp-debugging
-  generate-readme
-  security-review
-  security-hardening
-  e2e-verify
-  dependency-upgrade
-  api-contract-review
-  incident-response
-  memory-curator
-  project-memory-init
-)
+expected_skills=()
+# Same discovery rule as the builder: skills/*/SKILL.md (no hidden directories).
+for skill_md in "$repo_root"/skills/*/SKILL.md; do
+  expected_skills+=("$(basename "$(dirname "$skill_md")")")
+done
+# Floor, not an exact count: it catches a builder that silently drops skills.
+[[ "${#expected_skills[@]}" -ge 44 ]]
 
 actual_count="$(find "$bundle/skills" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')"
 [[ "$actual_count" == "${#expected_skills[@]}" ]]
 
-for skill in "${expected_skills[@]}"; do
-  [[ -f "$bundle/skills/$skill/SKILL.md" ]]
-done
+# Same set, not just the same count.
+diff <(printf '%s\n' "${expected_skills[@]}") <(ls "$bundle/skills" | sort)
+
+# Claude plugin directory listing icon: square PNG, 512-2048 px.
+python3 - "$repo_root/.claude-plugin/icon.png" <<'PY'
+import struct, sys
+from pathlib import Path
+data = Path(sys.argv[1]).read_bytes()
+assert data.startswith(b"\x89PNG\r\n\x1a\n")
+width, height = struct.unpack(">II", data[16:24])
+assert width == height and 512 <= width <= 2048, (width, height)
+PY
 
 if command -v codex >/dev/null 2>&1; then
   market_root="$tmp_dir/marketplace"
