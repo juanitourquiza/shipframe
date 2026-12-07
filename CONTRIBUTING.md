@@ -71,6 +71,7 @@ python3 scripts/check-contracts.py
 ./tests/test-install.sh
 node tests/test-routing-parity.js
 node --test tests/test-prompt-router.js tests/test-orchestrator-guard.js
+node evals/router/run.js            # prompt router eval, see docs/evals.md
 ./tests/test-project-packs.sh
 node tests/test-npm-cli.js
 ./install.sh --doctor --repo-only

@@ -4,6 +4,7 @@
 
 ### Added
 
+- Prompt router eval: `evals/router/cases.json` holds 126 English, Spanish, and mixed prompts covering all 23 routing intents plus negative and held-out cases, with outcomes taken from the documented fast-path behavior. `node evals/router/run.js` prints per-intent results, a confusion table, misroutes, and accuracy (100% after the router fixes below; 79.5% before), and fails below a 95% threshold or on any `must` misroute. CI runs it on Linux. See `docs/evals.md`.
 - Native Windows support for `npx shipframe install --claude|--codex|--opencode|--agents`
   from PowerShell or CMD, without WSL. The npm CLI runs `install.sh` with Git for
   Windows bash (never the WSL `System32\bash.exe` launcher; override with
@@ -15,6 +16,12 @@
   Windows section in `docs/install.md`.
 - CI runs the npm CLI test and an `--agents` / `--codex` install, upgrade, doctor,
   and uninstall smoke check on `windows-latest`.
+
+### Fixed
+
+- The prompt fast path routed "Don't use ShipFrame ..." / "No uses ShipFrame ..." prompts because it matched "use ShipFrame". Declining ShipFrame (`don't use`, `do not use`, `never use`, `without`, `no uses`, `sin`) now bypasses routing.
+- The Spanish imperatives `despliega`, `migra`, and `refactoriza` now count as work verbs, like `arregla` and `revisa` already did.
+- The prompt fast path missed common work requests (rename, audit, bump, sync, proofread, handoff, wiki, accessibility, Storybook, and Spanish equivalents) and bug/incident reports without an explicit request; it also routed plain questions about work ("What does the deploy script do?", "¿cómo funciona el deploy?"). Generic verbs (write, run, check, haz) now only count next to a work noun.
 
 ## v1.3.1 — 2026-12-06
 

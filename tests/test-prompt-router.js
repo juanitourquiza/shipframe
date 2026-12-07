@@ -60,6 +60,29 @@ test('explicit ShipFrame direction routes while keeping guidance advisory', () =
   assert.equal(classifyPrompt('Realicemos la implementación utilizando ShipFrame').decision, 'route');
 });
 
+test('declining ShipFrame is an explicit instruction that bypasses routing', () => {
+  for (const prompt of [
+    "Don't use ShipFrame for this, just tell me what a monorepo is",
+    'Do not use ShipFrame, answer directly',
+    'Without ShipFrame please: what is a closure?',
+    'No uses ShipFrame, solo dime qué es un monorepo',
+    'Sin ShipFrame por favor, responde directo',
+  ]) {
+    assert.equal(classifyPrompt(prompt).decision, 'bypass', prompt);
+  }
+  assert.equal(classifyPrompt('Use ShipFrame for this task').decision, 'route');
+});
+
+test('routes Spanish imperative forms of deploy, migrate, and refactor', () => {
+  for (const prompt of [
+    'Despliega la versión 1.8 del proyecto a producción',
+    'migra el proyecto de Angular 17 a Angular 20',
+    'Refactoriza el servicio de usuarios del proyecto',
+  ]) {
+    assert.equal(classifyPrompt(prompt).decision, 'route', prompt);
+  }
+});
+
 test('extracts the latest OpenCode user message from V2 message structures', () => {
   const messages = [
     { info: { role: 'user' }, parts: [{ type: 'text', text: 'first' }] },
@@ -125,4 +148,20 @@ test('OpenCode context adapter injects guidance once per user message and fails 
   const afterCleanup = makeEvent('msg-3', 'Fix this repo');
   callback(afterCleanup);
   assert.equal(afterCleanup.system.length, 0, 'disposed hooks must not mutate later contexts');
+});
+
+test('generic verbs need a work noun; questions about work are answered directly', () => {
+  const cases = [
+    ['write a haiku about the sea', 'bypass'],
+    ['escribe un poema sobre el mar', 'bypass'],
+    ['Write end-to-end tests for the checkout flow with Playwright', 'route'],
+    ['What does the deploy script do?', 'bypass'],
+    ['¿cómo funciona el deploy en este repo?', 'bypass'],
+    ['Tests are failing on main, can you find out why?', 'route'],
+    ['we have an outage: checkout returns 502 for every user right now', 'suggest'],
+    ['bump all the outdated npm dependencies in the repo', 'route'],
+  ];
+  for (const [prompt, expected] of cases) {
+    assert.equal(classifyPrompt(prompt).decision, expected, prompt);
+  }
 });

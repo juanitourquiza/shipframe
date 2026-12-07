@@ -1,0 +1,1032 @@
+{
+  "description": "Behavioral eval cases for hooks/prompt-router-core.cjs. `intent` is the routing.json intent the prompt belongs to (or `none` for prompts that must not trigger a workflow). `expected` is the documented fast-path outcome (bypass | suggest | route), or a list when the docs allow either. Expectations come from docs/workflows.md, codex/dev-workflow.md and agents/orchestrator-agent.md, not from current router output. See docs/evals.md.",
+  "cases": [
+    {
+      "id": "new_feature-en-1",
+      "lang": "en",
+      "intent": "new_feature",
+      "prompt": "Add a dark mode toggle feature to the settings page of this app",
+      "expected": "route",
+      "must": true
+    },
+    {
+      "id": "new_feature-en-2",
+      "lang": "en",
+      "intent": "new_feature",
+      "prompt": "I want a new feature so users can export their invoices as CSV",
+      "expected": [
+        "route",
+        "suggest"
+      ]
+    },
+    {
+      "id": "new_feature-en-3",
+      "lang": "en",
+      "intent": "new_feature",
+      "prompt": "Use ShipFrame to plan the team-invites feature",
+      "expected": "route",
+      "must": true
+    },
+    {
+      "id": "new_feature-es-1",
+      "lang": "es",
+      "intent": "new_feature",
+      "prompt": "Quiero agregar una funcionalidad de notificaciones push al proyecto",
+      "expected": "route",
+      "must": true
+    },
+    {
+      "id": "new_feature-es-2",
+      "lang": "es",
+      "intent": "new_feature",
+      "prompt": "necesito una nueva feature para que los usuarios puedan invitar a su equipo",
+      "expected": [
+        "route",
+        "suggest"
+      ]
+    },
+    {
+      "id": "quick_task-en-1",
+      "lang": "en",
+      "intent": "quick_task",
+      "prompt": "Add a loading spinner to the submit button in the checkout form of this repo",
+      "expected": "route"
+    },
+    {
+      "id": "quick_task-en-2",
+      "lang": "en",
+      "intent": "quick_task",
+      "prompt": "rename the getUsr helper to getUser across the codebase",
+      "expected": [
+        "route",
+        "suggest"
+      ]
+    },
+    {
+      "id": "quick_task-es-1",
+      "lang": "es",
+      "intent": "quick_task",
+      "prompt": "Cambia el texto del botón de guardar en el formulario de perfil del proyecto",
+      "expected": [
+        "route",
+        "suggest"
+      ]
+    },
+    {
+      "id": "quick_task-es-2",
+      "lang": "es",
+      "intent": "quick_task",
+      "prompt": "agrega un campo de teléfono al formulario de registro",
+      "expected": [
+        "route",
+        "suggest"
+      ]
+    },
+    {
+      "id": "implementation-en-1",
+      "lang": "en",
+      "intent": "implementation",
+      "prompt": "Implement ticket #142: add pagination to the orders API endpoint",
+      "expected": "route",
+      "must": true
+    },
+    {
+      "id": "implementation-en-2",
+      "lang": "en",
+      "intent": "implementation",
+      "prompt": "Build the CSV import service described in the spec and add tests",
+      "expected": "route"
+    },
+    {
+      "id": "implementation-es-1",
+      "lang": "es",
+      "intent": "implementation",
+      "prompt": "Implementa la tarea PROJ-88 en este repositorio",
+      "expected": "route",
+      "must": true
+    },
+    {
+      "id": "implementation-es-2",
+      "lang": "es",
+      "intent": "implementation",
+      "prompt": "construir el módulo de facturación según el spec que te pasé",
+      "expected": "route"
+    },
+    {
+      "id": "implementation-es-3",
+      "lang": "es",
+      "intent": "implementation",
+      "prompt": "Realicemos la implementación del módulo de reportes usando ShipFrame",
+      "expected": "route",
+      "must": true
+    },
+    {
+      "id": "refactor-en-1",
+      "lang": "en",
+      "intent": "refactor",
+      "prompt": "Refactor the auth module in this codebase to remove the duplicated token logic",
+      "expected": "route",
+      "must": true
+    },
+    {
+      "id": "refactor-en-2",
+      "lang": "en",
+      "intent": "refactor",
+      "prompt": "The payment service is a 900-line god class, can you split it into smaller modules?",
+      "expected": [
+        "route",
+        "suggest"
+      ]
+    },
+    {
+      "id": "refactor-es-1",
+      "lang": "es",
+      "intent": "refactor",
+      "prompt": "Refactoriza el servicio de usuarios del proyecto para separar la lógica de validación",
+      "expected": "route"
+    },
+    {
+      "id": "refactor-es-2",
+      "lang": "es",
+      "intent": "refactor",
+      "prompt": "quiero refactorizar el código del carrito, está muy acoplado",
+      "expected": [
+        "route",
+        "suggest"
+      ]
+    },
+    {
+      "id": "bug-en-1",
+      "lang": "en",
+      "intent": "bug",
+      "prompt": "Users get a 500 error when they reset their password, please fix it",
+      "expected": "route"
+    },
+    {
+      "id": "bug-en-2",
+      "lang": "en",
+      "intent": "bug",
+      "prompt": "the checkout page crashes on Safari after the last deploy, debug it",
+      "expected": "route"
+    },
+    {
+      "id": "bug-en-3",
+      "lang": "en",
+      "intent": "bug",
+      "prompt": "Tests are failing on main since yesterday's merge, can you find out why?",
+      "expected": [
+        "route",
+        "suggest"
+      ]
+    },
+    {
+      "id": "bug-es-1",
+      "lang": "es",
+      "intent": "bug",
+      "prompt": "Arregla el bug que duplica los pedidos en el carrito",
+      "expected": "route",
+      "must": true
+    },
+    {
+      "id": "bug-es-2",
+      "lang": "es",
+      "intent": "bug",
+      "prompt": "hay un error en el login cuando el usuario tiene tildes en el correo, corrígelo porfa",
+      "expected": "route"
+    },
+    {
+      "id": "bug-mixed-1",
+      "lang": "mixed",
+      "intent": "bug",
+      "prompt": "fix el error del checkout que sale en produccion",
+      "expected": "route"
+    },
+    {
+      "id": "release-en-1",
+      "lang": "en",
+      "intent": "release",
+      "prompt": "Release version 2.4.0 of this project to production",
+      "expected": "route",
+      "must": true
+    },
+    {
+      "id": "release-en-2",
+      "lang": "en",
+      "intent": "release",
+      "prompt": "Deploy the staging build and confirm it's live",
+      "expected": "route"
+    },
+    {
+      "id": "release-es-1",
+      "lang": "es",
+      "intent": "release",
+      "prompt": "Despliega la versión 1.8 del proyecto a producción",
+      "expected": "route"
+    },
+    {
+      "id": "release-es-2",
+      "lang": "es",
+      "intent": "release",
+      "prompt": "prepara el lanzamiento de la v3 y verifica que el despliegue quedó bien",
+      "expected": "route"
+    },
+    {
+      "id": "evidence_audit-en-1",
+      "lang": "en",
+      "intent": "evidence_audit",
+      "prompt": "Audit this handoff report and tell me which delivery claims actually have evidence",
+      "expected": [
+        "route",
+        "suggest"
+      ]
+    },
+    {
+      "id": "evidence_audit-en-2",
+      "lang": "en",
+      "intent": "evidence_audit",
+      "prompt": "The agent said the release is done, verify the claims in its report against the repo",
+      "expected": "route"
+    },
+    {
+      "id": "evidence_audit-es-1",
+      "lang": "es",
+      "intent": "evidence_audit",
+      "prompt": "Verifica si las afirmaciones de este reporte de entrega tienen evidencia real",
+      "expected": [
+        "route",
+        "suggest"
+      ]
+    },
+    {
+      "id": "evidence_audit-es-2",
+      "lang": "es",
+      "intent": "evidence_audit",
+      "prompt": "audita el informe del agente, ¿de verdad pasaron las pruebas?",
+      "expected": [
+        "route",
+        "suggest"
+      ]
+    },
+    {
+      "id": "research-en-1",
+      "lang": "en",
+      "intent": "research",
+      "prompt": "Research whether Prisma 6 supports our MongoDB setup and write up the findings for the project",
+      "expected": [
+        "route",
+        "suggest"
+      ]
+    },
+    {
+      "id": "research-en-2",
+      "lang": "en",
+      "intent": "research",
+      "prompt": "Investigate which OAuth library we should use for the API and document the tradeoffs",
+      "expected": [
+        "route",
+        "suggest"
+      ]
+    },
+    {
+      "id": "research-es-1",
+      "lang": "es",
+      "intent": "research",
+      "prompt": "Investiga si Angular 20 rompe algo de nuestras dependencias y documenta lo que encuentres",
+      "expected": [
+        "route",
+        "suggest"
+      ]
+    },
+    {
+      "id": "research-es-2",
+      "lang": "es",
+      "intent": "research",
+      "prompt": "necesito investigar las opciones de colas para el proyecto antes de decidir",
+      "expected": [
+        "route",
+        "suggest"
+      ]
+    },
+    {
+      "id": "design_system-en-1",
+      "lang": "en",
+      "intent": "design_system",
+      "prompt": "Set up design system docs for this project: tokens, colors, typography and Storybook",
+      "expected": "route"
+    },
+    {
+      "id": "design_system-en-2",
+      "lang": "en",
+      "intent": "design_system",
+      "prompt": "Document our design tokens and audit the Storybook in the repo",
+      "expected": [
+        "route",
+        "suggest"
+      ]
+    },
+    {
+      "id": "design_system-es-1",
+      "lang": "es",
+      "intent": "design_system",
+      "prompt": "Configura la documentación del design system del proyecto",
+      "expected": "route"
+    },
+    {
+      "id": "design_system-es-2",
+      "lang": "es",
+      "intent": "design_system",
+      "prompt": "quiero documentar los tokens de diseño y los componentes del repo en Storybook",
+      "expected": [
+        "route",
+        "suggest"
+      ]
+    },
+    {
+      "id": "accessibility_audit-en-1",
+      "lang": "en",
+      "intent": "accessibility_audit",
+      "prompt": "Run an accessibility audit on the signup form components in this repo",
+      "expected": [
+        "route",
+        "suggest"
+      ]
+    },
+    {
+      "id": "accessibility_audit-en-2",
+      "lang": "en",
+      "intent": "accessibility_audit",
+      "prompt": "Check our checkout page against WCAG 2.2 and fix the issues in the code",
+      "expected": "route"
+    },
+    {
+      "id": "accessibility_audit-es-1",
+      "lang": "es",
+      "intent": "accessibility_audit",
+      "prompt": "Haz una auditoría de accesibilidad del formulario de registro del proyecto",
+      "expected": [
+        "route",
+        "suggest"
+      ]
+    },
+    {
+      "id": "accessibility_audit-es-2",
+      "lang": "es",
+      "intent": "accessibility_audit",
+      "prompt": "revisa si los componentes del proyecto cumplen WCAG 2.2",
+      "expected": "route"
+    },
+    {
+      "id": "copy_review-en-1",
+      "lang": "en",
+      "intent": "copy_review",
+      "prompt": "Review the landing page copy and i18n strings in this project before launch",
+      "expected": "route"
+    },
+    {
+      "id": "copy_review-en-2",
+      "lang": "en",
+      "intent": "copy_review",
+      "prompt": "Proofread the onboarding emails for tone and clarity",
+      "expected": [
+        "route",
+        "suggest"
+      ]
+    },
+    {
+      "id": "copy_review-es-1",
+      "lang": "es",
+      "intent": "copy_review",
+      "prompt": "Revisa los textos de la landing y las traducciones del proyecto",
+      "expected": "route"
+    },
+    {
+      "id": "copy_review-es-2",
+      "lang": "es",
+      "intent": "copy_review",
+      "prompt": "revisa el copy del email de bienvenida, que suene más claro",
+      "expected": [
+        "route",
+        "suggest"
+      ]
+    },
+    {
+      "id": "mcp_debugging-en-1",
+      "lang": "en",
+      "intent": "mcp_debugging",
+      "prompt": "The ClickUp MCP server keeps failing to connect, debug it",
+      "expected": "route",
+      "must": true
+    },
+    {
+      "id": "mcp_debugging-en-2",
+      "lang": "en",
+      "intent": "mcp_debugging",
+      "prompt": "my github mcp tools return 401 even though I'm logged in",
+      "expected": [
+        "route",
+        "suggest"
+      ]
+    },
+    {
+      "id": "mcp_debugging-es-1",
+      "lang": "es",
+      "intent": "mcp_debugging",
+      "prompt": "El MCP de ClickUp no conecta, depura el problema",
+      "expected": "route"
+    },
+    {
+      "id": "mcp_debugging-es-2",
+      "lang": "es",
+      "intent": "mcp_debugging",
+      "prompt": "no me funciona el servidor mcp de playwright, ayúdame a revisarlo",
+      "expected": [
+        "route",
+        "suggest"
+      ]
+    },
+    {
+      "id": "security_review-en-1",
+      "lang": "en",
+      "intent": "security_review",
+      "prompt": "Review this pull request for security vulnerabilities",
+      "expected": "route",
+      "must": true
+    },
+    {
+      "id": "security_review-en-2",
+      "lang": "en",
+      "intent": "security_review",
+      "prompt": "Scan the repo for leaked secrets and injection risks",
+      "expected": "route"
+    },
+    {
+      "id": "security_review-es-1",
+      "lang": "es",
+      "intent": "security_review",
+      "prompt": "Revisa la seguridad de este PR antes de mergear",
+      "expected": "route",
+      "must": true
+    },
+    {
+      "id": "security_review-es-2",
+      "lang": "es",
+      "intent": "security_review",
+      "prompt": "analiza las vulnerabilidades del código de autenticación",
+      "expected": "route"
+    },
+    {
+      "id": "security_hardening-en-1",
+      "lang": "en",
+      "intent": "security_hardening",
+      "prompt": "Harden the session cookies and add rate limiting to the login API",
+      "expected": "route"
+    },
+    {
+      "id": "security_hardening-en-2",
+      "lang": "en",
+      "intent": "security_hardening",
+      "prompt": "Secure the file upload endpoint in this codebase",
+      "expected": "route"
+    },
+    {
+      "id": "security_hardening-es-1",
+      "lang": "es",
+      "intent": "security_hardening",
+      "prompt": "Refuerza la seguridad de las cabeceras HTTP del proyecto",
+      "expected": "route"
+    },
+    {
+      "id": "security_hardening-es-2",
+      "lang": "es",
+      "intent": "security_hardening",
+      "prompt": "endurecer la configuración de CORS de la api",
+      "expected": "route"
+    },
+    {
+      "id": "e2e_test-en-1",
+      "lang": "en",
+      "intent": "e2e_test",
+      "prompt": "Write end-to-end tests for the checkout flow with Playwright",
+      "expected": "route"
+    },
+    {
+      "id": "e2e_test-en-2",
+      "lang": "en",
+      "intent": "e2e_test",
+      "prompt": "Verify the signup flow end to end in the browser before we merge",
+      "expected": "route"
+    },
+    {
+      "id": "e2e_test-es-1",
+      "lang": "es",
+      "intent": "e2e_test",
+      "prompt": "Prueba el flujo de compra end-to-end en el navegador",
+      "expected": "route"
+    },
+    {
+      "id": "e2e_test-es-2",
+      "lang": "es",
+      "intent": "e2e_test",
+      "prompt": "haz pruebas e2e del login con playwright",
+      "expected": [
+        "route",
+        "suggest"
+      ]
+    },
+    {
+      "id": "deps_upgrade-en-1",
+      "lang": "en",
+      "intent": "deps_upgrade",
+      "prompt": "Upgrade React from 18 to 19 in this project and fix what breaks",
+      "expected": "route",
+      "must": true
+    },
+    {
+      "id": "deps_upgrade-en-2",
+      "lang": "en",
+      "intent": "deps_upgrade",
+      "prompt": "bump all the outdated npm dependencies in the repo",
+      "expected": "route"
+    },
+    {
+      "id": "deps_upgrade-es-1",
+      "lang": "es",
+      "intent": "deps_upgrade",
+      "prompt": "Actualiza las dependencias del proyecto a sus últimas versiones",
+      "expected": "route",
+      "must": true
+    },
+    {
+      "id": "deps_upgrade-es-2",
+      "lang": "es",
+      "intent": "deps_upgrade",
+      "prompt": "migra el proyecto de Angular 17 a Angular 20",
+      "expected": "route"
+    },
+    {
+      "id": "api_change-en-1",
+      "lang": "en",
+      "intent": "api_change",
+      "prompt": "Review the breaking change to the /v2/orders API contract",
+      "expected": "route"
+    },
+    {
+      "id": "api_change-en-2",
+      "lang": "en",
+      "intent": "api_change",
+      "prompt": "We're renaming a field in the public REST API response, check the consumer impact",
+      "expected": [
+        "route",
+        "suggest"
+      ]
+    },
+    {
+      "id": "api_change-es-1",
+      "lang": "es",
+      "intent": "api_change",
+      "prompt": "Revisa el cambio del contrato de la API de pagos",
+      "expected": "route"
+    },
+    {
+      "id": "api_change-es-2",
+      "lang": "es",
+      "intent": "api_change",
+      "prompt": "voy a cambiar un endpoint de la api pública, ¿qué rompe a los clientes?",
+      "expected": [
+        "route",
+        "suggest"
+      ]
+    },
+    {
+      "id": "incident-en-1",
+      "lang": "en",
+      "intent": "incident",
+      "prompt": "Production is down after the deploy, respond to the incident",
+      "expected": "route",
+      "must": true
+    },
+    {
+      "id": "incident-en-2",
+      "lang": "en",
+      "intent": "incident",
+      "prompt": "we have an outage: checkout returns 502 for every user right now",
+      "expected": [
+        "route",
+        "suggest"
+      ]
+    },
+    {
+      "id": "incident-es-1",
+      "lang": "es",
+      "intent": "incident",
+      "prompt": "Hay una caída en producción, responde al incidente",
+      "expected": "route"
+    },
+    {
+      "id": "incident-es-2",
+      "lang": "es",
+      "intent": "incident",
+      "prompt": "se cayó el servicio de pagos en prod, ayuda urgente",
+      "expected": [
+        "route",
+        "suggest"
+      ]
+    },
+    {
+      "id": "memory_setup-en-1",
+      "lang": "en",
+      "intent": "memory_setup",
+      "prompt": "Set up shared project memory for this repository",
+      "expected": "route",
+      "must": true
+    },
+    {
+      "id": "memory_setup-en-2",
+      "lang": "en",
+      "intent": "memory_setup",
+      "prompt": "Initialize project memory in this repo so the team shares decisions",
+      "expected": "route"
+    },
+    {
+      "id": "memory_setup-es-1",
+      "lang": "es",
+      "intent": "memory_setup",
+      "prompt": "Configura la memoria del proyecto en este repositorio",
+      "expected": "route"
+    },
+    {
+      "id": "memory_setup-es-2",
+      "lang": "es",
+      "intent": "memory_setup",
+      "prompt": "inicializa la memoria compartida del repo",
+      "expected": "route"
+    },
+    {
+      "id": "memory_curate-en-1",
+      "lang": "en",
+      "intent": "memory_curate",
+      "prompt": "Curate the project memory and remove stale decisions",
+      "expected": "route"
+    },
+    {
+      "id": "memory_curate-en-2",
+      "lang": "en",
+      "intent": "memory_curate",
+      "prompt": "clean up the project memory, there are outdated notes in it",
+      "expected": [
+        "route",
+        "suggest"
+      ]
+    },
+    {
+      "id": "memory_curate-es-1",
+      "lang": "es",
+      "intent": "memory_curate",
+      "prompt": "Organiza la memoria del proyecto y elimina lo obsoleto",
+      "expected": "route"
+    },
+    {
+      "id": "memory_curate-es-2",
+      "lang": "es",
+      "intent": "memory_curate",
+      "prompt": "depura la memoria del proyecto, tiene decisiones viejas",
+      "expected": "route"
+    },
+    {
+      "id": "code_review-en-1",
+      "lang": "en",
+      "intent": "code_review",
+      "prompt": "Review my diff before I commit",
+      "expected": "route",
+      "must": true
+    },
+    {
+      "id": "code_review-en-2",
+      "lang": "en",
+      "intent": "code_review",
+      "prompt": "Can you review PR #57 in this repo?",
+      "expected": "route"
+    },
+    {
+      "id": "code_review-es-1",
+      "lang": "es",
+      "intent": "code_review",
+      "prompt": "Revisa el código de este PR antes de abrirlo",
+      "expected": "route",
+      "must": true
+    },
+    {
+      "id": "code_review-mixed-1",
+      "lang": "mixed",
+      "intent": "code_review",
+      "prompt": "hazme code review de los cambios del branch",
+      "expected": "route"
+    },
+    {
+      "id": "handoff-en-1",
+      "lang": "en",
+      "intent": "handoff",
+      "prompt": "Write a handoff for the next session summarizing what we did on this feature",
+      "expected": [
+        "route",
+        "suggest"
+      ]
+    },
+    {
+      "id": "handoff-en-2",
+      "lang": "en",
+      "intent": "handoff",
+      "prompt": "Compact this conversation into a handoff doc for another agent",
+      "expected": [
+        "route",
+        "suggest"
+      ]
+    },
+    {
+      "id": "handoff-es-1",
+      "lang": "es",
+      "intent": "handoff",
+      "prompt": "Haz un handoff del trabajo en este proyecto para la próxima sesión",
+      "expected": [
+        "route",
+        "suggest"
+      ]
+    },
+    {
+      "id": "handoff-es-2",
+      "lang": "es",
+      "intent": "handoff",
+      "prompt": "prepara un resumen de traspaso para otro agente con el estado del proyecto",
+      "expected": [
+        "route",
+        "suggest"
+      ]
+    },
+    {
+      "id": "wiki_management-en-1",
+      "lang": "en",
+      "intent": "wiki_management",
+      "prompt": "Sync the project wiki with the latest changes in the repo",
+      "expected": [
+        "route",
+        "suggest"
+      ]
+    },
+    {
+      "id": "wiki_management-en-2",
+      "lang": "en",
+      "intent": "wiki_management",
+      "prompt": "Initialize a wiki for this codebase",
+      "expected": "route"
+    },
+    {
+      "id": "wiki_management-es-1",
+      "lang": "es",
+      "intent": "wiki_management",
+      "prompt": "Actualiza la wiki del proyecto con los cambios recientes",
+      "expected": "route"
+    },
+    {
+      "id": "wiki_management-es-2",
+      "lang": "es",
+      "intent": "wiki_management",
+      "prompt": "inicializa la wiki del repositorio",
+      "expected": "route"
+    },
+    {
+      "id": "none-en-greeting",
+      "lang": "en",
+      "intent": "none",
+      "prompt": "thanks!!",
+      "expected": "bypass",
+      "must": true
+    },
+    {
+      "id": "none-es-greeting",
+      "lang": "es",
+      "intent": "none",
+      "prompt": "buenos días!",
+      "expected": "bypass",
+      "must": true
+    },
+    {
+      "id": "none-en-greeting-2",
+      "lang": "en",
+      "intent": "none",
+      "prompt": "hey there, how's it going?",
+      "expected": "bypass",
+      "must": true
+    },
+    {
+      "id": "none-en-question-1",
+      "lang": "en",
+      "intent": "none",
+      "prompt": "What does this function do?",
+      "expected": "bypass",
+      "must": true
+    },
+    {
+      "id": "none-es-question-1",
+      "lang": "es",
+      "intent": "none",
+      "prompt": "¿Qué hace esta función?",
+      "expected": "bypass",
+      "must": true
+    },
+    {
+      "id": "none-en-question-2",
+      "lang": "en",
+      "intent": "none",
+      "prompt": "What is the difference between let and const in JavaScript?",
+      "expected": "bypass",
+      "must": true
+    },
+    {
+      "id": "none-es-question-2",
+      "lang": "es",
+      "intent": "none",
+      "prompt": "¿cuál es la diferencia entre git merge y rebase?",
+      "expected": "bypass",
+      "must": true
+    },
+    {
+      "id": "none-en-question-3",
+      "lang": "en",
+      "intent": "none",
+      "prompt": "What does the deploy script do?",
+      "expected": "bypass"
+    },
+    {
+      "id": "none-en-question-4",
+      "lang": "en",
+      "intent": "none",
+      "prompt": "Explain how the release workflow works in this repo",
+      "expected": "bypass"
+    },
+    {
+      "id": "none-es-question-3",
+      "lang": "es",
+      "intent": "none",
+      "prompt": "¿Cómo funciona el código de autenticación?",
+      "expected": "bypass"
+    },
+    {
+      "id": "none-es-question-4",
+      "lang": "es",
+      "intent": "none",
+      "prompt": "que significa el error 418?",
+      "expected": "bypass"
+    },
+    {
+      "id": "none-en-chat-1",
+      "lang": "en",
+      "intent": "none",
+      "prompt": "Tell me a joke about programmers",
+      "expected": "bypass",
+      "must": true
+    },
+    {
+      "id": "none-en-chat-2",
+      "lang": "en",
+      "intent": "none",
+      "prompt": "Translate 'good morning' to Spanish",
+      "expected": "bypass",
+      "must": true
+    },
+    {
+      "id": "none-en-explicit-skill-1",
+      "lang": "en",
+      "intent": "none",
+      "prompt": "$code-review on the current diff",
+      "expected": "bypass",
+      "must": true
+    },
+    {
+      "id": "none-en-explicit-skill-2",
+      "lang": "en",
+      "intent": "none",
+      "prompt": "/shipframe:handoff",
+      "expected": "bypass",
+      "must": true
+    },
+    {
+      "id": "none-en-explicit-skill-3",
+      "lang": "en",
+      "intent": "none",
+      "prompt": "Use $tdd to fix the bug in the parser",
+      "expected": "bypass",
+      "must": true
+    },
+    {
+      "id": "none-es-explicit-skill-1",
+      "lang": "es",
+      "intent": "none",
+      "prompt": "usa /shipframe:bug-diagnosis para el error del login",
+      "expected": "bypass",
+      "must": true
+    },
+    {
+      "id": "none-en-explicit-instr-1",
+      "lang": "en",
+      "intent": "none",
+      "prompt": "Just answer, no workflow: what's the default port of PostgreSQL?",
+      "expected": "bypass"
+    },
+    {
+      "id": "none-en-explicit-instr-2",
+      "lang": "en",
+      "intent": "none",
+      "prompt": "Don't use ShipFrame for this, just tell me what a monorepo is",
+      "expected": "bypass",
+      "must": true
+    },
+    {
+      "id": "none-es-explicit-instr-1",
+      "lang": "es",
+      "intent": "none",
+      "prompt": "No uses ShipFrame, solo dime qué es un monorepo",
+      "expected": "bypass",
+      "must": true
+    },
+    {
+      "id": "none-es-chat-1",
+      "lang": "es",
+      "intent": "none",
+      "prompt": "Gracias, eso es todo por hoy",
+      "expected": "bypass",
+      "must": true
+    },
+    {
+      "id": "none-en-heldout-1",
+      "lang": "en",
+      "intent": "none",
+      "prompt": "write a haiku about the sea",
+      "expected": "bypass",
+      "must": false
+    },
+    {
+      "id": "none-en-heldout-2",
+      "lang": "en",
+      "intent": "none",
+      "prompt": "translate this sentence to French",
+      "expected": "bypass",
+      "must": false
+    },
+    {
+      "id": "none-en-heldout-3",
+      "lang": "en",
+      "intent": "none",
+      "prompt": "Summarize this article for me",
+      "expected": "bypass",
+      "must": false
+    },
+    {
+      "id": "none-en-heldout-4",
+      "lang": "en",
+      "intent": "none",
+      "prompt": "Can you explain closures in JavaScript?",
+      "expected": "bypass",
+      "must": false
+    },
+    {
+      "id": "none-en-heldout-5",
+      "lang": "en",
+      "intent": "none",
+      "prompt": "check the weather in Madrid",
+      "expected": "bypass",
+      "must": false
+    },
+    {
+      "id": "none-es-heldout-6",
+      "lang": "es",
+      "intent": "none",
+      "prompt": "escribe un poema sobre el mar",
+      "expected": "bypass",
+      "must": false
+    },
+    {
+      "id": "none-es-heldout-7",
+      "lang": "es",
+      "intent": "none",
+      "prompt": "haz un resumen de este texto",
+      "expected": "bypass",
+      "must": false
+    },
+    {
+      "id": "none-es-heldout-8",
+      "lang": "es",
+      "intent": "none",
+      "prompt": "explícame qué es un closure",
+      "expected": "bypass",
+      "must": false
+    },
+    {
+      "id": "none-es-heldout-9",
+      "lang": "es",
+      "intent": "none",
+      "prompt": "¿cómo funciona el deploy en este repo?",
+      "expected": "bypass",
+      "must": false
+    }
+  ]
+}
