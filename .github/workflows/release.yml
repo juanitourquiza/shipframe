@@ -224,8 +224,46 @@ jobs:
           gh pr create -R NousResearch/hermes-agent --base main --head "${login}:${branch}" \
             --title "plugin-catalog: shipframe ${version}" --body "$body"
 
+  publish-claude-directory:
+    needs: github-release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - name: Publish the Claude plugin directory build to the claude-directory branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::notice::${TAG} is not a stable vX.Y.Z tag; the Claude directory only tracks stable releases."
+            exit 0
+          fi
+          out="${RUNNER_TEMP}/claude-directory"
+          python3 scripts/build-claude-directory-plugin.py --output-dir "${out}/plugin"
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          # Keep the branch history (the directory scans each new commit).
+          if git ls-remote --exit-code --heads "$remote" claude-directory >/dev/null; then
+            git clone -q --depth 1 --branch claude-directory "$remote" "${out}/branch"
+          else
+            git init -q -b claude-directory "${out}/branch"
+          fi
+          cd "${out}/branch"
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -R "${out}/plugin/." .
+          git add -A
+          if git diff --cached --quiet; then
+            echo "::notice::claude-directory already matches ${TAG}."
+            exit 0
+          fi
+          git -c user.name="shipframe-release" -c user.email="shipframe-release@users.noreply.github.com" \
+            commit -qm "ShipFrame ${TAG} for the Claude plugin directory"
+          git push -q "$remote" HEAD:claude-directory
+
   post-release-checklist:
-    needs: [github-release, npm-publish, bump-tap, bump-landing, bump-hermes]
+    needs: [github-release, npm-publish, bump-tap, bump-landing, bump-hermes, publish-claude-directory]
     if: ${{ always() && needs.github-release.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:

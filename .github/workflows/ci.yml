@@ -51,6 +51,8 @@ jobs:
         run: ./tests/test-herdr-plugin.sh
       - name: Build OpenAI/Codex plugin bundle
         run: ./tests/test-openai-plugin-build.sh
+      - name: Build Claude directory plugin
+        run: ./tests/test-claude-directory-build.sh
       - name: Release manifests share one version
         run: node scripts/release-version.cjs check
       - name: Test npm/npx entry point
