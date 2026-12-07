@@ -18,6 +18,9 @@ Jira, Linear, ClickUp — or no tracker at all**. MIT-licensed, no telemetry.
 Refresh context → Discover → Plan → Test first → Implement → Review → Release evidence → PR/MR
 ```
 
+<p align="center"><img src="docs/assets/demo-codex-issue-1.gif" alt="Real run: npx shipframe install --agents, then Codex fixes issue #1 of shipframe-demo test-first and opens a draft PR with the test output as evidence" width="760"></p>
+<p align="center"><sub>Real, unedited run (sped up 1.6×): ShipFrame + Codex fix <a href="https://github.com/juanitourquiza/shipframe-demo/issues/1">shipframe-demo#1</a> test-first and open <a href="https://github.com/juanitourquiza/shipframe-demo/pull/5">a draft PR with evidence</a>. Try it on the <a href="https://github.com/juanitourquiza/shipframe-demo">demo repo</a>.</sub></p>
+
 ## Quickstart
 
 Pick your agent and run one command:
