@@ -14,7 +14,9 @@
     "copilot",
     "agents-md",
     "code-review",
-    "workflow"
+    "workflow",
+    "mcp",
+    "mcp-server"
   ],
   "homepage": "https://shipframe.hackeruna.com/",
   "repository": {
@@ -36,6 +38,7 @@
   ],
   "files": [
     "bin/",
+    "lib/",
     "install.sh",
     "agents/",
     "agents-md/",
@@ -54,6 +57,6 @@
     "THIRD_PARTY_NOTICES.md"
   ],
   "scripts": {
-    "test": "./tests/test-install.sh && node tests/test-npm-cli.js"
+    "test": "./tests/test-install.sh && node tests/test-npm-cli.js && node --test tests/test-mcp-server.js"
   }
 }

@@ -107,6 +107,10 @@ unreleased commit — use:
 hermes plugins install juanitourquiza/shipframe
 ```
 
+## MCP server (any MCP client)
+
+Clients without skill or plugin support can use ShipFrame as an MCP server: point them at the stdio command `npx -y shipframe@latest mcp`. It is read-only and exposes the `route`, `list_skills` and `get_skill` tools, one prompt per skill, and the skills as resources. Per-client setup: [docs/mcp.md](mcp.md).
+
 ## Optional: concise agent responses with Caveman
 
 ShipFrame keeps the base workflow focused on planning, verification, review, and

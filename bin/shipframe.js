@@ -30,6 +30,8 @@ Commands:
   uninstall              Remove ShipFrame artifacts (dry-run unless --yes).
   version, --version     Print the ShipFrame version.
   star                   Star the ShipFrame GitHub repo (uses your gh login).
+  mcp                    Run the ShipFrame MCP server on stdio (skills, prompts,
+                         and the route tool for any MCP client).
 
 Run "shipframe install --help" for every installer option.
 
@@ -180,6 +182,10 @@ function main(argv) {
       return runInstaller(['--uninstall', ...rest]);
     case 'star':
       return runInstaller(['--star']);
+    case 'mcp':
+      // stdout carries JSON-RPC only; the process ends when the client closes stdin.
+      require(path.join(packageRoot, 'lib', 'mcp-server.cjs')).serve().then(() => process.exit(0));
+      return undefined;
     default:
       console.error(`Unknown command: ${command}\n`);
       process.stderr.write(USAGE);
@@ -187,5 +193,8 @@ function main(argv) {
   }
 }
 
-if (require.main === module) process.exit(main(process.argv.slice(2)));
+if (require.main === module) {
+  const status = main(process.argv.slice(2));
+  if (status !== undefined) process.exit(status);
+}
 module.exports = { main };

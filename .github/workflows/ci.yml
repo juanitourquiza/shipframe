@@ -55,6 +55,8 @@ jobs:
         run: node scripts/release-version.cjs check
       - name: Test npm/npx entry point
         run: node tests/test-npm-cli.js
+      - name: Test MCP server
+        run: node --test tests/test-mcp-server.js
       - name: Test GitLab MR review helper
         run: python3 tests/test_pr_review_gitlab.py
       - name: Test PR review platform detection

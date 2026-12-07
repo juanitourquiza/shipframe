@@ -32,6 +32,7 @@ Pick your agent and run one command:
 | OpenCode | `npx shipframe install --opencode` |
 | Cursor, Gemini CLI, Copilot, Windsurf, Cline, … | `npx shipframe install --agents` (run inside your project) |
 | Hermes Agent | `hermes plugins install shipframe` ([details](docs/install.md#hermes-agent)) |
+| Any MCP client (Claude Desktop, Cursor, VS Code, Windsurf, Zed, …) | `npx -y shipframe@latest mcp` as a stdio server ([setup](docs/mcp.md)) |
 
 Prefer Homebrew or a one-liner?
 

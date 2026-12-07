@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- `shipframe mcp` runs ShipFrame as a read-only MCP server over stdio, so any MCP client (Claude Desktop, Cursor, VS Code, Windsurf, Zed, Codex, Gemini CLI) gets the workflows with one config line. It exposes the `route` tool (intent, ordered workflow and skills for a request), `list_skills`, `get_skill`, one prompt per skill, and `shipframe://` resources for the skills and routing table. No dependencies, no file writes, no network. Setup: `docs/mcp.md`.
+
 ### Changed
 
 - The ChatGPT/Codex plugin bundle now ships every skill (44, up from a fixed list of 32; the portal still shows 24). `scripts/build-openai-plugin.py` reads `skills/*/SKILL.md`, so new skills join the bundle automatically.
