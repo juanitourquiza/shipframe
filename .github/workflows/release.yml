@@ -221,8 +221,16 @@ jobs:
           The plugin surface is unchanged: a \`plugin.yaml\` manifest plus a dependency-free Python entrypoint that registers every skill through \`ctx.register_skill\` — no tools, hooks, middleware, or env vars; no network calls, no processes, no telemetry, no self-updater. Release notes: ${notes_url}
 
           No other catalog entries are touched."
-          gh pr create -R NousResearch/hermes-agent --base main --head "${login}:${branch}" \
-            --title "plugin-catalog: shipframe ${version}" --body "$body"
+          new_pr="$(gh pr create -R NousResearch/hermes-agent --base main --head "${login}:${branch}" \
+            --title "plugin-catalog: shipframe ${version}" --body "$body")"
+          echo "Opened ${new_pr}"
+          # Close our older, still-open bump PRs so maintainers review only the latest.
+          gh pr list -R NousResearch/hermes-agent --state open --author "$login" \
+            --search "plugin-catalog: shipframe in:title" --json number,headRefName \
+            --jq ".[] | select(.headRefName != \"${branch}\") | .number" |
+            while read -r old_pr; do
+              gh pr close "$old_pr" -R NousResearch/hermes-agent --comment "Superseded by ${new_pr} (shipframe ${version})."
+            done
 
   publish-claude-directory:
     needs: github-release
@@ -284,8 +292,8 @@ jobs:
           fi
           version="${TAG#v}"
           name="$(jq -r .name server.json)"
-          if curl -fsSL "https://registry.modelcontextprotocol.io/v0.1/servers?search=${name}" \
-              | jq -e --arg v "$version" '.servers[]? | select((.server.version // .version) == $v)' >/dev/null; then
+          # The search endpoint does not match full names; ask for the exact version.
+          if curl -fsS -o /dev/null "https://registry.modelcontextprotocol.io/v0.1/servers/${name//\//%2F}/versions/${version}"; then
             echo "::notice::${name} ${version} is already in the MCP Registry."
             exit 0
           fi

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- Release: the MCP Registry duplicate check asks for the exact version (the search endpoint does not match full names), and the Hermes catalog job closes its own older open bump PRs once the new one is open.
+
 ## v1.6.1 — 2026-12-07
 
 ### Added
