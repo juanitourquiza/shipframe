@@ -16,6 +16,11 @@ The server is read-only. It never writes files, runs commands or reaches the net
 
 The server also sends instructions at startup telling the model to call `route` before substantive work and to load the skills it names. Clients that only support tools (most of them) get the whole workflow through `route` and `get_skill`.
 
+## Where it is listed
+
+- Official MCP Registry: `io.github.juanitourquiza/shipframe` (https://registry.modelcontextprotocol.io), published on every stable release.
+- npm: `shipframe` (the `mcp` subcommand).
+
 ## Set it up
 
 Every client runs the same command: `npx -y shipframe@latest mcp`.

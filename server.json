@@ -1,0 +1,24 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.juanitourquiza/shipframe",
+  "title": "ShipFrame",
+  "description": "AI coding workflows: route requests and load 44 skills to plan, test first, review, and ship.",
+  "repository": {
+    "url": "https://github.com/juanitourquiza/shipframe",
+    "source": "github"
+  },
+  "websiteUrl": "https://shipframe.hackeruna.com/",
+  "version": "1.6.1",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "shipframe",
+      "version": "1.6.1",
+      "runtimeHint": "npx",
+      "transport": { "type": "stdio" },
+      "packageArguments": [
+        { "type": "positional", "value": "mcp" }
+      ]
+    }
+  ]
+}
