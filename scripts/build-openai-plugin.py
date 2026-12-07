@@ -171,12 +171,17 @@ def write_png(path: Path, *, size: int, background: tuple[int, int, int], accent
 def write_assets(bundle_root: Path) -> None:
     assets_dir = bundle_root / "assets"
     assets_dir.mkdir()
-    write_png(
-        assets_dir / "icon.png",
-        size=ICON_SIZE,
-        background=(31, 41, 55),
-        accent=(132, 204, 22),
-    )
+    brand_icon = repo_root() / "docs" / "assets" / "brand" / "shipframe-icon-512.png"
+    if brand_icon.is_file():
+        # The ShipFrame logo (opaque 512x512 PNG, as the plugin portal expects).
+        shutil.copy2(brand_icon, assets_dir / "icon.png")
+    else:
+        write_png(
+            assets_dir / "icon.png",
+            size=ICON_SIZE,
+            background=(31, 41, 55),
+            accent=(132, 204, 22),
+        )
     shutil.copy2(assets_dir / "icon.png", assets_dir / "logo.png")
 
 

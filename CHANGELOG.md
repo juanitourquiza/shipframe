@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- New ShipFrame logo — a ship inside a frame — in the README (light/dark), the OpenAI/Codex plugin bundle icon, and `docs/assets/brand/` with usage notes in `docs/brand.md`.
+
 ## v1.4.1 — 2026-12-07
 
 ### Changed

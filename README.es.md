@@ -1,5 +1,12 @@
 # ShipFrame — flujos de trabajo con IA para equipos
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/juanitourquiza/shipframe/main/docs/assets/brand/shipframe-lockup-dark.svg">
+    <img src="https://raw.githubusercontent.com/juanitourquiza/shipframe/main/docs/assets/brand/shipframe-lockup.svg" alt="ShipFrame — flujos de trabajo con IA para equipos" width="340">
+  </picture>
+</p>
+
 [English](README.md) · [Landing](https://shipframe.hackeruna.com/es/) · [Guía rápida](https://shipframe.hackeruna.com/es/quickstart/)
 
 **Los agentes de IA escriben código rápido. ShipFrame hace que lo entreguen como
