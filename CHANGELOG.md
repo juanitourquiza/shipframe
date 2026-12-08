@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.6.3 — 2026-12-08
+
+### Changed
+
+- Closing rule for UI work: a task that changes a screen is not done without a mobile (375 px) and a desktop (1280 px) capture of that screen. `implement-task` adds Step 7c (captures only when the diff touches components, pages, templates, styles or visible i18n; only the touched screens; screenshots instead of repeated accessibility snapshots; base URL from the project profile, `AGENTS.md`, or one question), saves them to `.github/evidence/`, and reports ⚠️ Partial with the screens a human must check when no browser or running app is available. `create-pr` links the captures per screen and width and keeps UI PRs without them as Draft; `deploy-evidence` cannot return Complete for UI releases without them; `implement-task-agent` returns the captures still pending when it has no browser tool. Suggested by a reader of the v1.6 launch post.
+
 ## v1.6.2 — 2026-12-08
 
 ### Changed

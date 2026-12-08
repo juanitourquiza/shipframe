@@ -39,7 +39,7 @@ skills:
 purpose: Execute a specific subtask from implementation plan to Pull Request.
 authority: Can read/write/edit the codebase, run tests, and open PRs.
 design_system: 1:1 adherence to DESIGN.md — no ad-hoc styling.
-quality_gate: Must pass `code-review` skill and `a11y-auditor` (if UI changes) before opening a PR.
+quality_gate: Must pass `code-review` skill, plus `a11y-auditor` and mobile + desktop captures (if UI changes), before opening a PR.
 activation: Sub-agent — ONLY activated by the orchestrator-agent.
 ```
 
@@ -82,12 +82,17 @@ Every invocation from the orchestrator includes:
 5_accessibility: |
   If UI changes are present, run `a11y-auditor` skill.
   Fix any WCAG A or AA violations before proceeding.
-6_acceptance_criteria: |
+6_visual_evidence: |
+  If UI changes are present, follow `implement-task` Step 7c: mobile (375 px) and
+  desktop (1280 px) captures of every touched screen, reviewed before closing.
+  If this agent has no browser tool, do not claim visual verification: return the
+  screens and widths still to capture so the main session or the user takes them.
+7_acceptance_criteria: |
   Verify every acceptance criterion from the subtask is met.
-7_pr_creation: |
+8_pr_creation: |
   Invoke `create-pr` skill to open a Pull Request.
-8_return: |
-  Return { PR_URL, task status } to the Orchestrator.
+9_return: |
+  Return { PR_URL, task status, visual_evidence } to the Orchestrator.
 ```
 
 ---
