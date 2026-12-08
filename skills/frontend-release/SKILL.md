@@ -18,7 +18,27 @@ Use for Angular, React, Vue, Svelte, static, or SPA frontend releases.
 4. Run or list exact checks: install status, lint, typecheck, tests, build.
 5. Inspect generated entrypoints and lazy chunks where relevant.
 6. Smoke public routes and app routes required by the profile.
-7. Run `deploy-evidence` before declaring completion.
+7. Capture visual evidence for every screen the change touched (see below).
+8. Run `deploy-evidence` before declaring completion.
+
+## Visual evidence
+
+Passing tests do not prove the layout survived. When the change alters
+visible UI:
+
+1. List the screens or routes the diff touches.
+2. With browser tooling (for example the Playwright MCP server's
+   `browser_resize` and `browser_take_screenshot`), open each screen in the
+   target environment and capture it at mobile width (375×812) and desktop
+   width (1280×800), plus any breakpoint the project profile names.
+3. Look at each capture before attaching it: overflow, overlapping or clipped
+   text, missing assets, broken navigation, and untranslated strings.
+4. Attach the captures (or their paths) to the release evidence and the PR,
+   labeled with route, width, and environment.
+5. Use synthetic data and never capture secrets, tokens, or personal data.
+
+If no browser tooling is available, say so in the evidence and list the
+screens a human must check at both widths; do not claim visual verification.
 
 ## Required checks to consider
 

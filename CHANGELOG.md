@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed
+
+- `frontend-release` requires visual evidence when a change alters visible UI: a mobile (375 px) and a desktop (1280 px) capture of every touched screen, reviewed for layout breakage and attached to the release evidence and PR. Without browser tooling it lists the screens a human must check instead of claiming visual verification. Suggested by a reader of the v1.6 launch post.
+
 ### Fixed
 
 - Release: the MCP Registry duplicate check asks for the exact version (the search endpoint does not match full names), and the Hermes catalog job closes its own older open bump PRs once the new one is open.
