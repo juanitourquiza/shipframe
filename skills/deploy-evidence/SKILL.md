@@ -20,6 +20,10 @@ Prefer direct proof over inferred proof:
 4. Application-specific smoke checks: key routes, API endpoints, queues, webhooks, auth flows.
 5. Logs only as supporting evidence, not sole proof.
 
+## Visual evidence for UI changes
+
+If the release changes visible UI, completion also needs a mobile (375 px) and a desktop (1280 px) capture of each touched screen in the target environment, reviewed for layout breakage. Without them, list the missing screens and widths under Gaps; the verdict cannot be Complete.
+
 ## Output
 
 ```markdown
@@ -34,6 +38,9 @@ Prefer direct proof over inferred proof:
 
 ### Smoke checks
 - ✅/⚠️/❌ <check>
+
+### Visual evidence
+- <route> — 375: <capture> · 1280: <capture>, or "No UI changes"
 
 ### Gaps
 - <missing proof or "None">

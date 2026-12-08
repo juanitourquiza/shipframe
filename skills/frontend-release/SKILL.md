@@ -31,14 +31,17 @@ visible UI:
    `browser_resize` and `browser_take_screenshot`), open each screen in the
    target environment and capture it at mobile width (375×812) and desktop
    width (1280×800), plus any breakpoint the project profile names.
+   Capture only the touched screens and prefer screenshots over repeated
+   accessibility snapshots, which cost far more tokens.
 3. Look at each capture before attaching it: overflow, overlapping or clipped
    text, missing assets, broken navigation, and untranslated strings.
 4. Attach the captures (or their paths) to the release evidence and the PR,
    labeled with route, width, and environment.
 5. Use synthetic data and never capture secrets, tokens, or personal data.
 
-If no browser tooling is available, say so in the evidence and list the
-screens a human must check at both widths; do not claim visual verification.
+If no browser tooling is available, do not retry: say so in the evidence and
+list the screens a human must check at both widths; do not claim visual
+verification.
 
 ## Required checks to consider
 

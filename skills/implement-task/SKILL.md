@@ -335,6 +335,22 @@ Run the full `code-review` skill as defined in its SKILL.md, scoping the review 
 
 Do not proceed to Step 8 with unresolved code-review errors.
 
+### 7c — Visual evidence (closing rule for UI changes)
+
+Tests can pass with a broken layout. **If the task changes a screen, it is not done without a mobile and a desktop capture of that screen.**
+
+**When it applies.** Only when the diff touches visible UI: components, pages, views, screens, layouts, templates (`.tsx`, `.jsx`, `.vue`, `.svelte`, `.html`, `.erb`, `.blade.php`, …), styles (`.css`, `.scss`, `.less`, Tailwind config), or user-facing i18n strings. Pure logic, API, test, or tooling changes skip this step at no cost.
+
+**How, keeping it cheap:**
+1. List only the screens or routes the diff affects; do not tour the whole app.
+2. Find the base URL once: `preview_url` or `dev_url` in the project profile, else the dev-server command in `AGENTS.md` (start it if it is not running), else ask the user once.
+3. With browser tooling (for example the Playwright MCP server), for each screen: navigate, `browser_resize` to 375×812, `browser_take_screenshot`; then 1280×800 and capture again. Add a breakpoint only if the project profile names one. Prefer screenshots over repeated accessibility snapshots, which cost far more tokens.
+4. Look at each capture: overflow, overlapping or clipped text, missing images or icons, broken navigation, untranslated strings. Fix what is broken, re-run 7a, and capture again.
+5. Save the captures where the project profile says, else `.github/evidence/<task-slug>-<screen>-<375|1280>.png`, and include them in the Step 8 commit so `create-pr` can link them.
+6. Use synthetic data; never capture secrets, tokens, or personal data.
+
+**If browser tooling or a running app is unavailable,** do not spend tokens retrying. Record "Visual evidence missing" with the exact screens and widths a human must check, mark the task ⚠️ Partial in the Step 10 report, and never call it done.
+
 ---
 
 ## Step 8 — Commit
@@ -394,6 +410,9 @@ Passing `--base` explicitly prevents `create-pr` from re-inferring the target an
 
 ### Acceptance criteria
 <for each criterion: ✅ Met | ⚠️ Partial — <note> | ❌ Not met — <reason>>
+
+### Visual evidence
+<for each touched screen: <route> — 375: <path> · 1280: <path>; "Visual evidence missing: <screens/widths>"; or "No UI changes">
 
 ### Known gaps or follow-up
 <items from Definition of done not yet completed, or "None">

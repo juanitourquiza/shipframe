@@ -229,9 +229,12 @@ Inspect the changed file paths for UI indicators:
 - File extensions or names containing: `.vue`, `.svelte`, `Page.`, `View.`, `Screen.`, `Layout.`
 - Any component file touched inside a route-level directory
 
+Also treat styles (`.css`, `.scss`, `.less`), component templates (`.tsx`, `.jsx`, `.html`), and user-facing i18n strings as UI changes.
+
 **If UI changes are detected:**
-- List each modified route or page
-- For each, provide a provider-specific raw/blob URL format for evidence screenshots:
+- List each modified route or page with two entries: mobile (375 px) and desktop (1280 px)
+- If capture files already exist (for example from `implement-task` Step 7c in `.github/evidence/`), link them directly
+- Otherwise, for each, provide a provider-specific raw/blob URL format for evidence screenshots:
   ```
   # GitHub
   https://github.com/<OWNER>/<REPO>/blob/<CURRENT_BRANCH>/.github/evidence/<filename>.png?raw=true
@@ -239,7 +242,7 @@ Inspect the changed file paths for UI indicators:
   # GitLab
   https://<HOST>/<OWNER>/<REPO>/-/blob/<CURRENT_BRANCH>/.github/evidence/<filename>.png
   ```
-- Note: "Add screenshots at the paths above before requesting review."
+- Note: "Add screenshots at the paths above before requesting review." A PR with UI changes and no mobile + desktop captures stays Draft.
 
 **If no UI changes:** write: `No UI changes in this PR.`
 
