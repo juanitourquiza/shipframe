@@ -1,7 +1,7 @@
 {
   "name": "shipframe",
   "mcpName": "io.github.juanitourquiza/shipframe",
-  "version": "1.6.1",
+  "version": "1.6.2",
   "description": "AI coding workflows for teams that plan, prove, and ship — skills and agents for Claude Code, Codex CLI, OpenCode, and AGENTS.md agents.",
   "keywords": [
     "ai",
