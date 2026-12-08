@@ -8,12 +8,12 @@
     "source": "github"
   },
   "websiteUrl": "https://shipframe.hackeruna.com/",
-  "version": "1.6.2",
+  "version": "1.6.3",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "shipframe",
-      "version": "1.6.2",
+      "version": "1.6.3",
       "runtimeHint": "npx",
       "transport": { "type": "stdio" },
       "packageArguments": [
