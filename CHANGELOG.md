@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Release: opening a post-release checklist issue now closes the older open checklists with a "Superseded by #N" comment, since each new checklist covers every platform for the newest version. The duplicate check no longer pipes into `grep -q` (shellcheck SC2337).
+- `install.sh` no longer pipes into `grep -q` (shellcheck 0.12, SC2337), which also made CI fail. Under `pipefail` the GitHub SSH check could return false even when authentication worked, because `ssh -T git@github.com` exits 1 and `grep -q` can exit early.
+
 ## v1.6.3 — 2026-12-08
 
 ### Changed
