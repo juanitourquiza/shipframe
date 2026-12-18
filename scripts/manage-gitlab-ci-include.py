@@ -56,6 +56,40 @@ def ensure_mr_pipeline_allowed(lines: list[str]) -> None:
         )
 
 
+def declared_stages(lines: list[str]) -> list[str] | None:
+    """Return the top-level `stages:` list, or None when absent or not safely readable."""
+    start = next((i for i, line in enumerate(lines) if re.match(r"^stages:", line)), None)
+    if start is None:
+        return None
+    inline = strip_yaml_comments(lines[start].rstrip("\r\n")).split(":", 1)[1].strip()
+    if inline:
+        if not (inline.startswith("[") and inline.endswith("]")):
+            return None  # anchors, aliases, scalars or multiline flow lists
+        items = split_flow_items(inline[1:-1])
+    else:
+        items = []
+        for line in lines[start + 1 :]:
+            if line.strip() and not line.startswith((" ", "\t", "#")):
+                break
+            content = strip_yaml_comments(line.rstrip("\r\n")).strip()
+            if not content:
+                continue
+            if not content.startswith("- "):
+                return None
+            items.append(content[2:].strip())
+    return [item.strip("'\"") for item in items]
+
+
+def ensure_test_stage_declared(lines: list[str]) -> None:
+    # The managed job runs in `test`; GitLab rejects jobs whose stage is not declared.
+    stages = declared_stages(lines)
+    if stages is not None and "test" not in stages:
+        raise ValueError(
+            "top-level stages do not include 'test', which the ShipFrame review job uses; "
+            "add test to the stages list in .gitlab-ci.yml, then rerun the installer"
+        )
+
+
 def strip_yaml_comments(line: str) -> str:
     quote = ""
     escaped = False
@@ -186,6 +220,7 @@ def updated_content(path: Path) -> str:
     source = path.read_text(encoding="utf-8") if path.exists() else ""
     lines = source.splitlines(keepends=True)
     ensure_mr_pipeline_allowed(lines)
+    ensure_test_stage_declared(lines)
     job_match = re.search(rf"^{re.escape(JOB)}\s*:", source, re.MULTILINE)
     if job_match and JOB_MARKER not in source:
         raise ValueError(f"a {JOB} job already exists; rename it before installing ShipFrame's managed job")

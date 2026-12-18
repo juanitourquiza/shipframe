@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- GitLab AI MR reviewer: the installer now stops with a clear message when the project's top-level `stages:` list leaves out `test`, the stage the review job runs in, instead of installing a job GitLab rejects with an unknown-stage error (#49). Default stages, and stage forms it cannot read safely (anchors, multiline lists), are left alone.
+
 ## v1.6.3 — 2026-12-08
 
 ### Changed
