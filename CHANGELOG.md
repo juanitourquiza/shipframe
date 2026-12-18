@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Release: opening a post-release checklist issue now closes the older open checklists with a "Superseded by #N" comment, since each new checklist covers every platform for the newest version. The duplicate check no longer pipes into `grep -q` (shellcheck SC2337).
+
 ## v1.6.3 — 2026-12-08
 
 ### Changed
