@@ -330,7 +330,8 @@ jobs:
           fi
           version="${TAG#v}"
           title="Post-release ${TAG}: update every platform"
-          if gh issue list -R "$GITHUB_REPOSITORY" --state all --search "\"${title}\" in:title" --json number --jq 'length' | grep -qv '^0$'; then
+          existing=$(gh issue list -R "$GITHUB_REPOSITORY" --state all --search "\"${title}\" in:title" --json number --jq 'length')
+          if [ "$existing" != "0" ]; then
             echo "::notice::The checklist issue for ${TAG} already exists."
             exit 0
           fi
@@ -353,7 +354,16 @@ jobs:
 
           Close this issue when every box is checked.
           EOF
-          gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body-file checklist.md --assignee "$GITHUB_REPOSITORY_OWNER"
+          url=$(gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body-file checklist.md --assignee "$GITHUB_REPOSITORY_OWNER")
+          new_number="${url##*/}"
+          # Each checklist covers every platform for the newest version, so
+          # older open checklists are superseded: close them, pointing here.
+          gh issue list -R "$GITHUB_REPOSITORY" --state open --search '"Post-release v" in:title' --json number,title \
+            --jq '.[] | select(.title | test("^Post-release v[0-9]+\\.[0-9]+\\.[0-9]+: update every platform$")) | .number' |
+          while read -r old; do
+            [ "$old" = "$new_number" ] && continue
+            gh issue close "$old" -R "$GITHUB_REPOSITORY" --reason "not planned" --comment "Superseded by #${new_number} (${TAG})."
+          done
 
   bump-landing:
     needs: github-release

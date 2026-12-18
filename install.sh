@@ -361,7 +361,7 @@ checkout_cache_ref() {
 }
 
 _ssh_works() {
-  ssh -o BatchMode=yes -o ConnectTimeout=5 -o StrictHostKeyChecking=accept-new -T git@github.com 2>&1 | grep -qi "successfully authenticated"
+  grep -qi "successfully authenticated" <<<"$(ssh -o BatchMode=yes -o ConnectTimeout=5 -o StrictHostKeyChecking=accept-new -T git@github.com 2>&1)"
 }
 ensure_https_fallback() {
   if _ssh_works; then return; fi
@@ -795,7 +795,7 @@ validate_opencode_model() {
   [ -z "$OPENCODE_MODEL" ] && return 0
   case "$OPENCODE_MODEL" in */*) ;; *) echo "Error: OpenCode models must use provider/model format: $OPENCODE_MODEL" >&2; exit 2;; esac
   if command_exists opencode; then
-    if opencode models 2>/dev/null | grep -Fq "$OPENCODE_MODEL"; then return 0; fi
+    if grep -Fq "$OPENCODE_MODEL" <<<"$(opencode models 2>/dev/null)"; then return 0; fi
     echo "Warning: $OPENCODE_MODEL was not found in 'opencode models'; continuing because custom providers may be configured." >&2
   fi
 }
@@ -1193,7 +1193,7 @@ run_uninstall() {
   case "$TARGET" in agents)
     echo "Removing AGENTS.md-compatible artifacts..."
     remove_managed_block "$PROJECT_DIR/AGENTS.md" "AGENTS.md"
-    if manifest_targets | grep -qx codex; then echo "  keep $HOME/.agents/skills links (still used by the Codex install)"; else uninstall_symlinked_skills "$HOME/.agents/skills"; fi ;;
+    if grep -qx codex <<<"$(manifest_targets)"; then echo "  keep $HOME/.agents/skills links (still used by the Codex install)"; else uninstall_symlinked_skills "$HOME/.agents/skills"; fi ;;
   esac
   if [ "$PURGE" = true ]; then
     if [ "$YES" = true ]; then rm -rf "$PLUGIN_CACHE" "$STATE_DIR"; echo "Purged $PLUGIN_CACHE and $STATE_DIR"; else echo "dry-run: would purge $PLUGIN_CACHE and $STATE_DIR"; fi
