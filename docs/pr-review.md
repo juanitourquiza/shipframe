@@ -40,7 +40,8 @@ shipframe install --codex --pr-review nan-builders
    branch before the GitLab template can pin and run the trusted review script.
 5. GitLab jobs run in the `test` stage. If your `.gitlab-ci.yml` overrides
    `stages:`, make sure `test` is listed, or the MR review job fails with an
-   unknown-stage error. Repositories using GitLab's default stages need no
+   unknown-stage error; the installer stops and tells you to add it when a
+   top-level `stages:` list leaves it out. Repositories using GitLab's default stages need no
    change. If you installed the GitLab review before v1.1.1, re-run the
    installer to refresh `.gitlab/ci/shipframe-review.yml` (it is idempotent):
    the previous template used the `.post` stage, which GitLab could reject at

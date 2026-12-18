@@ -61,6 +61,8 @@ jobs:
         run: node --test tests/test-mcp-server.js
       - name: Test GitLab MR review helper
         run: python3 tests/test_pr_review_gitlab.py
+      - name: Test GitLab CI include manager
+        run: python3 tests/test_gitlab_ci_include.py
       - name: Test PR review platform detection
         run: bash tests/test-pr-review-platform.sh
       - name: Test project-memory contract and state

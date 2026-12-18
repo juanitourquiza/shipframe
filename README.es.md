@@ -157,7 +157,8 @@ desinstalar, ejecuta `./install.sh --uninstall --codex --project-dir "$PWD"
 
 En GitLab el job corre en el stage `test`. Si tu `.gitlab-ci.yml` define
 `stages:` propios, asegúrate de incluir `test` o el job fallará con un error de
-stage desconocido; los repos con los stages por defecto no necesitan cambios. Si
+stage desconocido (el instalador se detiene y te pide agregarlo si tu lista
+`stages:` no lo incluye); los repos con los stages por defecto no necesitan cambios. Si
 instalaste la revisión de GitLab antes de v1.1.1, vuelve a ejecutar el
 instalador para refrescar `.gitlab/ci/shipframe-review.yml` (es idempotente): la
 plantilla anterior usaba el stage `.post`, que GitLab podía rechazar al crear el
