@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Release workflow: older post-release checklists are now closed when a new one opens. The search it used (`"Post-release v"`) never matched anything, because GitHub searches whole words.
+- Release workflow: the Hermes catalog PR starts from the catalog's current `main` instead of the maintainer's fork, which could be far behind and produced a PR with conflicts. If the token is not allowed to do that, the job warns and falls back to the fork.
+
 ## v1.7.0 — 2026-12-26
 
 ShipFrame installs on native Windows through npm again, and `shipframe init` gives a project its first profile.

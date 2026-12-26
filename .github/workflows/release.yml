@@ -164,73 +164,15 @@ jobs:
     needs: github-release
     runs-on: ubuntu-latest
     steps:
+      # The tag on a tag push; the chosen branch on a manual re-run.
+      - uses: actions/checkout@v4
       - name: Open a sha-bump PR on the Hermes plugin catalog
         env:
-          # Classic PAT with public_repo: fine-grained tokens cannot open PRs on
+          # Classic PAT with public_repo and workflow: fine-grained tokens cannot open PRs on
           # repositories owned by someone else. Without it, the post-release
           # issue lists the manual steps instead.
           GH_TOKEN: ${{ secrets.HERMES_CATALOG_TOKEN }}
-        run: |
-          if [ -z "$GH_TOKEN" ]; then
-            echo "::notice::HERMES_CATALOG_TOKEN is not set; the post-release issue lists the Hermes catalog bump."
-            exit 0
-          fi
-          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::notice::${TAG} is not a stable vX.Y.Z tag; the Hermes catalog only tracks stable releases."
-            exit 0
-          fi
-          version="${TAG#v}"
-          sha="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${TAG}" --jq .sha)"
-          login="$(gh api user --jq .login)"
-          fork="${login}/hermes-agent"
-          gh repo fork NousResearch/hermes-agent --clone=false >/dev/null 2>&1 || true
-          # Work through the REST API instead of syncing and pushing the fork:
-          # upstream commits touch .github/workflows, and moving those into the
-          # fork would need the extra `workflow` scope. The PR diff is computed
-          # against upstream, so a stale fork main only changes the merge base.
-          branch="catalog/shipframe-${version//./-}"
-          file=plugin-catalog/shipframe.yaml
-          current="$(gh api "repos/NousResearch/hermes-agent/contents/${file}" --jq .content | base64 -d)"
-          if ! grep -q '^sha: ' <<<"$current" || ! grep -q '^version: ' <<<"$current"; then
-            echo "::error::${file} has no top-level sha/version lines; update the bump job."
-            exit 1
-          fi
-          updated="$(sed -E "s/^sha: .*/sha: ${sha}/; s/^version: .*/version: \"${version}\"/" <<<"$current")"
-          if [ "$updated" = "$current" ]; then
-            echo "::notice::The Hermes catalog already pins ${TAG}; nothing to bump."
-            exit 0
-          fi
-          existing="$(gh pr list -R NousResearch/hermes-agent --state open --head "$branch" --json url --jq '.[0].url // empty')"
-          if [ -n "$existing" ]; then
-            echo "::notice::Hermes catalog PR already open: ${existing}"
-            exit 0
-          fi
-          base="$(gh api "repos/${fork}/git/ref/heads/main" --jq .object.sha)"
-          gh api -X POST "repos/${fork}/git/refs" -f "ref=refs/heads/${branch}" -f "sha=${base}" >/dev/null 2>&1 \
-            || gh api -X PATCH "repos/${fork}/git/refs/heads/${branch}" -f "sha=${base}" -F force=true >/dev/null
-          blob="$(gh api "repos/${fork}/contents/${file}?ref=${branch}" --jq .sha 2>/dev/null || true)"
-          args=(-X PUT "repos/${fork}/contents/${file}" -f "message=plugin-catalog: shipframe ${version}"
-            -f "branch=${branch}" -f "content=$(printf '%s\n' "$updated" | base64 -w0)")
-          [ -n "$blob" ] && [ "$blob" != null ] && args+=(-f "sha=${blob}")
-          gh api "${args[@]}" >/dev/null
-          notes_url="https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG}"
-          body="Sha-bump the existing \`shipframe\` catalog entry to the ${TAG} release.
-
-          **Source:** ${notes_url} (commit \`${sha}\`)
-
-          The plugin surface is unchanged: a \`plugin.yaml\` manifest plus a dependency-free Python entrypoint that registers every skill through \`ctx.register_skill\` — no tools, hooks, middleware, or env vars; no network calls, no processes, no telemetry, no self-updater. Release notes: ${notes_url}
-
-          No other catalog entries are touched."
-          new_pr="$(gh pr create -R NousResearch/hermes-agent --base main --head "${login}:${branch}" \
-            --title "plugin-catalog: shipframe ${version}" --body "$body")"
-          echo "Opened ${new_pr}"
-          # Close our older, still-open bump PRs so maintainers review only the latest.
-          gh pr list -R NousResearch/hermes-agent --state open --author "$login" \
-            --search "plugin-catalog: shipframe in:title" --json number,headRefName \
-            --jq ".[] | select(.headRefName != \"${branch}\") | .number" |
-            while read -r old_pr; do
-              gh pr close "$old_pr" -R NousResearch/hermes-agent --comment "Superseded by ${new_pr} (shipframe ${version})."
-            done
+        run: ./.github/scripts/bump-hermes-catalog.sh
 
   publish-claude-directory:
     needs: github-release
@@ -358,7 +300,8 @@ jobs:
           new_number="${url##*/}"
           # Each checklist covers every platform for the newest version, so
           # older open checklists are superseded: close them, pointing here.
-          gh issue list -R "$GITHUB_REPOSITORY" --state open --search '"Post-release v" in:title' --json number,title \
+          # No --search: GitHub matches whole words, so "Post-release v" finds nothing.
+          gh issue list -R "$GITHUB_REPOSITORY" --state open --limit 1000 --json number,title \
             --jq '.[] | select(.title | test("^Post-release v[0-9]+\\.[0-9]+\\.[0-9]+: update every platform$")) | .number' |
           while read -r old; do
             [ "$old" = "$new_number" ] && continue
