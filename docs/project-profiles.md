@@ -10,6 +10,13 @@ shipframe.profile.md
 .shipframe/project-profile.md
 ```
 
+Create a starter with `npx shipframe init` (`--dry-run` to preview). It looks at
+the project root and two folder levels below it, then writes
+`.shipframe/profile.md` with the detected stack, the lint/test/build scripts
+found in the root `package.json`, and the review and release guidance of the
+matching technology packs. It runs locally, makes no network calls, and never
+changes an existing profile. Replace its TODO lines with your team's rules.
+
 Profiles can define:
 
 - repo topology;

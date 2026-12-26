@@ -432,6 +432,48 @@ HOME="$AG_HOME" XDG_STATE_HOME="$AG_STATE" "$ROOT/install.sh" --uninstall --agen
 grep -Fq 'Keep me.' "$AG_PROJ/AGENTS.md"
 [ ! -e "$AG_HOME/.agents/skills/code-review" ]
 
+# Several projects can use --agents: upgrade refreshes all of them, uninstalling one
+# keeps the shared skills for the rest, and upgrade never brings back a removed one.
+MP_HOME="$TMP/multi-home"; MP_STATE="$TMP/multi-state"
+mkdir -p "$MP_HOME" "$TMP/multi-a" "$TMP/multi-b" "$TMP/multi-c"
+mp_run() { CI=true HOME="$MP_HOME" XDG_STATE_HOME="$MP_STATE" "$ROOT/install.sh" "$@" </dev/null; }
+for p in a b c; do mp_run --agents --project-dir "$TMP/multi-$p" >"$TMP/multi-install.log" 2>&1; done
+rm -rf "$TMP/multi-c"
+for p in a b; do sed 's/shipframe-block-version: 1/shipframe-block-version: OLD/' "$TMP/multi-$p/AGENTS.md" > "$TMP/multi.tmp"; cp "$TMP/multi.tmp" "$TMP/multi-$p/AGENTS.md"; done
+mp_run upgrade >"$TMP/multi-upgrade.log" 2>&1
+for p in a b; do grep -Fq 'shipframe-block-version: 1' "$TMP/multi-$p/AGENTS.md" || { echo "upgrade missed project $p" >&2; exit 1; }; done
+[ ! -e "$TMP/multi-c" ]
+mp_run --uninstall --agents --project-dir "$TMP/multi-a" >"$TMP/multi-dry.log" 2>&1
+grep -Fq 'BEGIN shipframe' "$TMP/multi-a/AGENTS.md"
+mp_run --uninstall --agents --yes --project-dir "$TMP/multi-a" >"$TMP/multi-uninstall.log" 2>&1
+[ -L "$MP_HOME/.agents/skills/code-review" ] || { echo "uninstalling one project removed skills another uses" >&2; exit 1; }
+mp_run upgrade >"$TMP/multi-upgrade2.log" 2>&1
+if grep -q 'BEGIN shipframe' "$TMP/multi-a/AGENTS.md"; then echo "upgrade reinstalled an uninstalled project" >&2; exit 1; fi
+mp_run --codex --project-dir "$TMP/multi-b" >"$TMP/multi-codex.log" 2>&1
+mp_run --uninstall --codex --yes --project-dir "$TMP/multi-b" >>"$TMP/multi-codex.log" 2>&1
+[ -L "$MP_HOME/.agents/skills/code-review" ] || { echo "uninstalling codex removed skills --agents uses" >&2; exit 1; }
+mp_run upgrade >"$TMP/multi-upgrade3.log" 2>&1
+[ ! -e "$MP_HOME/.codex/skills/code-review" ] || { echo "upgrade reinstalled the uninstalled codex target" >&2; exit 1; }
+mp_run --uninstall --agents --yes --project-dir "$TMP/multi-b" >>"$TMP/multi-uninstall.log" 2>&1
+[ ! -e "$MP_HOME/.agents/skills/code-review" ]
+if mp_run upgrade >"$TMP/multi-upgrade4.log" 2>&1; then echo "nothing should be left to upgrade" >&2; exit 1; fi
+
+# Output: a summary by default, one line per skill with --verbose, no ANSI codes
+# or banner when stdout is not a terminal.
+mp_run --agents --project-dir "$TMP/multi-b" >"$TMP/quiet.log" 2>&1
+if grep -Fq '  link code-review' "$TMP/quiet.log"; then echo "default output should not list every skill" >&2; exit 1; fi
+grep -Eq 'Linked +: [0-9]+' "$TMP/quiet.log"
+if grep -q "$(printf '\033')" "$TMP/quiet.log"; then echo "ANSI codes in non-terminal output" >&2; exit 1; fi
+mp_run --agents --verbose --project-dir "$TMP/multi-b" >"$TMP/verbose.log" 2>&1
+grep -Fq '  ok code-review' "$TMP/verbose.log"
+
+# init is also reachable through install.sh (Homebrew, one-line and clone installs).
+mkdir -p "$TMP/init-project"; printf 'module example.com/app\n' > "$TMP/init-project/go.mod"
+mp_run init --dry-run --project-dir "$TMP/init-project" >"$TMP/init-dry.log" 2>&1
+grep -Fq '### go' "$TMP/init-dry.log"; [ ! -e "$TMP/init-project/.shipframe" ]
+mp_run init --project-dir "$TMP/init-project" >"$TMP/init.log" 2>&1
+[ -f "$TMP/init-project/.shipframe/profile.md" ]
+
 # Native Windows (Git Bash) without symlink permission: simulate MINGW uname and
 # a failing ln, and expect marked copies that upgrade refreshes and uninstall removes.
 WIN_BIN="$TMP/win-bin"; WIN_HOME="$TMP/win-home"; WIN_STATE="$TMP/win-state"
@@ -440,7 +482,7 @@ printf '#!/usr/bin/env bash\necho MINGW64_NT-10.0-19045\n' > "$WIN_BIN/uname"
 printf '#!/usr/bin/env bash\necho "ln: Operation not permitted" >&2\nexit 1\n' > "$WIN_BIN/ln"
 chmod +x "$WIN_BIN/uname" "$WIN_BIN/ln"
 win_run() { CI=true HOME="$WIN_HOME" XDG_STATE_HOME="$WIN_STATE" PATH="$WIN_BIN:$PATH" "$ROOT/install.sh" "$@" </dev/null; }
-win_run --codex --project-dir "$TMP" >"$TMP/win-codex.log" 2>&1
+win_run --codex --verbose --project-dir "$TMP" >"$TMP/win-codex.log" 2>&1
 win_run --opencode --project-dir "$TMP" >"$TMP/win-opencode.log" 2>&1
 for d in "$WIN_HOME/.agents/skills/code-review" "$WIN_HOME/.codex/skills/code-review" "$WIN_HOME/.config/opencode/skills/code-review"; do
   [ -d "$d" ] && [ ! -L "$d" ] && [ -f "$d/SKILL.md" ]
@@ -450,7 +492,7 @@ done
 grep -Fq '  copy code-review' "$TMP/win-codex.log"
 node -e "const m=require(process.argv[1]);const a=m.installs.find(i=>i.target==='codex').artifacts;if(!a.some(x=>x.type==='copy'&&x.path.endsWith('/.agents/skills/code-review')))process.exit(1)" "$WIN_STATE/shipframe/install-state.json"
 rm "$WIN_HOME/.agents/skills/code-review/SKILL.md"
-(cd "$TMP" && CI=true HOME="$WIN_HOME" XDG_STATE_HOME="$WIN_STATE" PATH="$WIN_BIN:$PATH" "$ROOT/install.sh" upgrade </dev/null >"$TMP/win-upgrade.log" 2>&1)
+(cd "$TMP" && CI=true HOME="$WIN_HOME" XDG_STATE_HOME="$WIN_STATE" PATH="$WIN_BIN:$PATH" "$ROOT/install.sh" upgrade --verbose </dev/null >"$TMP/win-upgrade.log" 2>&1)
 grep -Fq 'refresh code-review (copy)' "$TMP/win-upgrade.log"
 [ -f "$WIN_HOME/.agents/skills/code-review/SKILL.md" ]
 win_run --doctor --codex >"$TMP/win-doctor.log" 2>&1 || true

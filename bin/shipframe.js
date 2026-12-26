@@ -25,6 +25,8 @@ Commands:
                          Windsurf, Cline, ...) in the current project.
   install --openwork     Install shared skills for OpenWork.
   install --all          Install for Claude Code, OpenCode, and Codex.
+  init                   Detect this project's stack and write .shipframe/profile.md
+                         (--dry-run to preview).
   upgrade                Re-run install for every recorded target.
   doctor                 Run diagnostics (install --doctor).
   uninstall              Remove ShipFrame artifacts (dry-run unless --yes).
@@ -38,6 +40,7 @@ Run "shipframe install --help" for every installer option.
 Examples:
   npx shipframe install --claude
   npx shipframe install --agents
+  npx shipframe init --dry-run
   npx shipframe@latest upgrade
 
 See a real run (Codex fixes an issue test-first and opens a PR with evidence):
@@ -176,6 +179,8 @@ function main(argv) {
       if (status === 0 && !quiet) process.stdout.write(DEMO_HINT);
       return status;
     }
+    case 'init':
+      return require(path.join(packageRoot, 'lib', 'project-init.cjs')).main(rest);
     case 'upgrade':
       return runInstaller(['upgrade', ...rest]);
     case 'doctor':

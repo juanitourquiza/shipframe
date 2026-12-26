@@ -2,9 +2,11 @@
 # shellcheck disable=SC2015,SC2016
 set -euo pipefail
 
-_C='\033[0;36m'; _P='\033[0;35m'; _D='\033[2;37m'; _R='\033[0m'
+_P=''; _D=''; _R=''
+if [ -t 1 ] && [ -z "${NO_COLOR:-}" ] && [ "${TERM:-}" != dumb ]; then _P='\033[0;35m'; _D='\033[2;37m'; _R='\033[0m'; fi
 
 print_banner() {
+  [ -t 1 ] || return 0 # Keep logs and pipes free of the wordmark.
   echo -e "${_P}"
   cat << 'WORDMARK'
 ███████╗██╗  ██╗██╗██████╗ ███████╗██████╗  █████╗ ███╗   ███╗███████╗
@@ -38,6 +40,8 @@ Actions:
   install        Default action. Preserves the v0.3 command behavior.
   upgrade        Update the ShipFrame source (one-line installs) and re-run install for
                  every target recorded in the install state.
+  init           Detect the project's stack and write a starter .shipframe/profile.md in
+                 --project-dir. Never overwrites a profile; --dry-run previews it.
   --version      Print the installed ShipFrame version.
   --doctor       Read-only diagnostics. Use --repo-only for CI-safe repo checks.
   --repair       Repair ShipFrame-owned artifacts. Dry-run unless --yes is passed.
@@ -57,7 +61,9 @@ Options:
   --pr-review-platform <host>          Override remote detection: github or gitlab.
   --pr-review-model <id>               Override the provider's suggested model.
                                       Secrets are configured by you in host CI settings.
-  --dry-run                           Legacy --sync-docs compatibility option only.
+  --verbose                           List every skill instead of a summary.
+  --dry-run                           With init, print the profile without writing it.
+                                      (Also accepted by the legacy --sync-docs.)
   -h, --help                          Show this help.
 
 Examples:
@@ -87,11 +93,13 @@ PR_REVIEW=""
 PR_REVIEW_PLATFORM=""
 PR_REVIEW_MODEL=""
 NO_STAR_ASK=false
+VERBOSE=false
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
     install) ACTION="install" ;;
     upgrade|--upgrade) ACTION="upgrade" ;;
+    init) ACTION="init" ;;
     version|--version|-V) ACTION="version" ;;
     --doctor|--check) ACTION="doctor" ;;
     --repair) ACTION="repair" ;;
@@ -110,6 +118,7 @@ while [ "$#" -gt 0 ]; do
     --purge) PURGE=true ;;
     --no-star-ask) NO_STAR_ASK=true ;;
     --dry-run) DRY_RUN=true ;;
+    --verbose) VERBOSE=true ;;
     --project-dir)
       [ "$#" -ge 2 ] || { echo "Missing value for --project-dir" >&2; exit 2; }
       PROJECT_DIR="$2"
@@ -233,18 +242,28 @@ if ! command -v node >/dev/null 2>&1; then
   exit 1
 fi
 
-[ "$ACTION" = "version" ] || print_banner
+case "$ACTION" in version|init) ;; *) print_banner ;; esac
+
+# Per-item progress, shown only with --verbose. Skips and repairs always print.
+detail() { [ "$VERBOSE" != true ] || echo "$1"; }
+
+menu_item() { # <number> <label> [<cli>]
+  local mark=""
+  if [ -n "${3:-}" ] && command -v "$3" >/dev/null 2>&1; then mark="  (detected)"; fi
+  echo "  $1) $2$mark"
+}
 
 prompt_choice() {
   local choice=""
   while :; do
     echo "Select an option:"
-    echo "  1) Install for Claude Code"
-    echo "  2) Install shared skills for OpenWork"
-    echo "  3) Install for OpenCode"
-    echo "  4) Install for Codex CLI"
-    echo "  5) Install for all"
-    echo "  6) Exit"
+    menu_item 1 "Claude Code" claude
+    menu_item 2 "OpenWork (shared skills)"
+    menu_item 3 "OpenCode" opencode
+    menu_item 4 "Codex CLI" codex
+    menu_item 5 "Claude Code, OpenCode, and Codex"
+    menu_item 6 "Cursor, Gemini CLI, Copilot, Windsurf, Cline, ... (AGENTS.md in $PROJECT_DIR)"
+    menu_item 7 "Exit"
     printf "> "
 
     if [ -t 0 ]; then
@@ -253,7 +272,7 @@ prompt_choice() {
       choice="$( { read -r line < /dev/tty && printf '%s' "$line"; } 2>/dev/null )" || true
       if [ -z "$choice" ] && ! { : < /dev/tty; } 2>/dev/null; then
         echo ""
-        echo "No TTY available. Re-run with --claude, --openwork, --opencode, --codex, or --all." >&2
+        echo "No TTY available. Re-run with --claude, --openwork, --opencode, --codex, --agents, or --all." >&2
         exit 1
       fi
     fi
@@ -264,14 +283,15 @@ prompt_choice() {
       3) TARGET="opencode"; return ;;
       4) TARGET="codex"; return ;;
       5) TARGET="all"; return ;;
-      6) echo "Aborted."; exit 0 ;;
+      6) TARGET="agents"; return ;;
+      7) echo "Aborted."; exit 0 ;;
       *) echo "Invalid choice: $choice"; echo "" ;;
     esac
   done
 }
 
-if [ -z "$TARGET" ] && [ "$ACTION" != "doctor" ] && [ "$ACTION" != "upgrade" ] && [ "$ACTION" != "version" ]; then
-  prompt_choice
+if [ -z "$TARGET" ]; then
+  case "$ACTION" in doctor|upgrade|version|init) ;; *) prompt_choice ;; esac
 fi
 if [ -z "$TARGET" ] && [ "$ACTION" = "doctor" ] && [ "$REPO_ONLY" = false ]; then
   TARGET="all"
@@ -408,6 +428,7 @@ const crypto=require('crypto');
 const [,,file,target,...paths]=process.argv;
 let m={schemaVersion:1, installs:[]};
 if (fs.existsSync(file)) { try { m=JSON.parse(fs.readFileSync(file,'utf8')); } catch {} }
+const previous=(m.installs||[]).filter(i => i.target === target);
 m.installs = (m.installs||[]).filter(i => i.target !== target);
 const artifacts=[];
 for (const p of paths) {
@@ -418,7 +439,28 @@ for (const p of paths) {
   if (stat.isFile()) item.sha256=crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
   artifacts.push(item);
 }
+// --agents is per project: keep the other projects that still carry the block.
+if (target === 'agents') {
+  const real=(p)=>{ try { return fs.realpathSync(p); } catch { return p; } };
+  const known=new Set(artifacts.map(a => real(a.path)));
+  for (const a of previous.flatMap(i => i.artifacts||[])) {
+    if (!a.path.endsWith('/AGENTS.md') || known.has(real(a.path)) || !fs.existsSync(a.path)) continue;
+    if (!fs.readFileSync(a.path,'utf8').includes('<!-- BEGIN shipframe')) continue;
+    known.add(real(a.path)); artifacts.push(a);
+  }
+}
 m.installs.push({target, installedAt:new Date().toISOString(), artifacts});
+fs.writeFileSync(file, JSON.stringify(m,null,2)+'\n');
+JS
+}
+
+# forget_targets <target>...: drop uninstalled targets so upgrade does not bring them back.
+forget_targets() {
+  [ -f "$MANIFEST_FILE" ] || return 0
+  node - "$MANIFEST_FILE" "$@" <<'JS'
+const fs=require('fs'); const [,,file,...targets]=process.argv;
+let m; try { m=JSON.parse(fs.readFileSync(file,'utf8')); } catch { process.exit(0); }
+m.installs=(m.installs||[]).filter(i => !targets.includes(i.target));
 fs.writeFileSync(file, JSON.stringify(m,null,2)+'\n');
 JS
 }
@@ -759,14 +801,14 @@ link_skills() {
     local name target desired
     name="$(basename "$skill_dir")"; target="$skills_dst/$name"; desired="${skill_dir%/}"
     if [ -L "$target" ]; then
-      if [ "$(readlink "$target")" = "$desired" ] && [ -e "$target" ]; then echo "  ok $name"; installed=$((installed+1)); continue; fi
+      if [ "$(readlink "$target")" = "$desired" ] && [ -e "$target" ]; then detail "  ok $name"; installed=$((installed+1)); continue; fi
       if [ "$mode" = "repair" ] || [ "$mode" = "install" ]; then
         [ "$mode" = "repair" ] && repaired=$((repaired+1))
-        rm "$target"; link_dir "$desired" "$target"; echo "  $LINKED_AS $name"; installed=$((installed+1)); continue
+        rm "$target"; link_dir "$desired" "$target"; detail "  $LINKED_AS $name"; installed=$((installed+1)); continue
       fi
     elif is_shipframe_copy "$target"; then
       # Copies do not follow the source; refresh them on every install/upgrade/repair.
-      rm -rf "$target"; link_dir "$desired" "$target"; echo "  refresh $name ($LINKED_AS)"; installed=$((installed+1)); continue
+      rm -rf "$target"; link_dir "$desired" "$target"; detail "  refresh $name ($LINKED_AS)"; installed=$((installed+1)); continue
     elif [ -e "$target" ]; then
       if [ "$mode" = "repair" ]; then
         local backup
@@ -777,7 +819,7 @@ link_skills() {
       fi
       continue
     else
-      link_dir "$desired" "$target"; echo "  $LINKED_AS $name"; installed=$((installed+1)); continue
+      link_dir "$desired" "$target"; detail "  $LINKED_AS $name"; installed=$((installed+1)); continue
     fi
   done
   echo "  Linked  : $installed"; [ "$repaired" -gt 0 ] && echo "  Repaired: $repaired"; [ "$skipped" -gt 0 ] && echo "  Skipped : $skipped"
@@ -803,11 +845,12 @@ validate_opencode_model() {
 install_opencode_skills() { link_skills "$HOME/.config/opencode/skills" "install"; }
 install_openwork_skills() {
   resolve_source_dir
-  node - "$SOURCE_DIR/skills" "$HOME/.claude/skills" "$MANIFEST_FILE" <<'JS'
+  node - "$SOURCE_DIR/skills" "$HOME/.claude/skills" "$MANIFEST_FILE" "$VERBOSE" <<'JS'
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const [, , srcRoot, dstRoot, manifestPath] = process.argv;
+const [, , srcRoot, dstRoot, manifestPath, verbose] = process.argv;
+const detail = (line) => { if (verbose === 'true') console.log(line); };
 const markerName = '.shipframe-openwork.json';
 fs.mkdirSync(dstRoot, { recursive: true });
 let manifest = { installs: [] };
@@ -875,7 +918,7 @@ for (const entry of fs.readdirSync(srcRoot, { withFileTypes: true }).filter((ite
     const restorePreviousLink = claudeOwnsLink(dst, linkTarget) || path.resolve(linkTarget) === path.resolve(src);
     fs.unlinkSync(dst);
     writeCopy(src, dst, previousLink, restorePreviousLink);
-    console.log(`  copy ${name} (replaced ShipFrame skill link)`); copied++; continue;
+    detail(`  copy ${name} (replaced ShipFrame skill link)`); copied++; continue;
   }
   if (stat) {
     if (!stat.isDirectory()) { console.log(`  skip ${name} (unmanaged path exists)`); skipped++; continue; }
@@ -887,15 +930,15 @@ for (const entry of fs.readdirSync(srcRoot, { withFileTypes: true }).filter((ite
       console.log(`  skip ${name} (local copy changed; preserving it)`); skipped++; continue;
     }
     const srcHash = hashTree(src);
-    if (srcHash === metadata.contentHash) { console.log(`  ok ${name}`); current++; continue; }
+    if (srcHash === metadata.contentHash) { detail(`  ok ${name}`); current++; continue; }
     previousLink = metadata.previousLink || null;
     const restorePreviousLink = metadata.restorePreviousLink === true;
     fs.rmSync(dst, { recursive: true, force: true });
     writeCopy(src, dst, previousLink, restorePreviousLink);
-    console.log(`  update ${name}`); updated++; continue;
+    detail(`  update ${name}`); updated++; continue;
   }
   writeCopy(src, dst, null, false);
-  console.log(`  copy ${name}`); copied++;
+  detail(`  copy ${name}`); copied++;
 }
 console.log(`  OpenWork skills: ${copied} copied, ${updated} updated, ${current} current, ${skipped} skipped`);
 JS
@@ -1063,10 +1106,14 @@ const seen=new Set(); for (const i of m.installs||[]) if (i.target && !seen.has(
 JS
 }
 
-manifest_agents_file() {
+# AGENTS.md of every recorded --agents project that still has the managed block.
+manifest_agents_files() {
   node - "$MANIFEST_FILE" <<'JS' 2>/dev/null || true
 const fs=require('fs'); const m=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
-const i=(m.installs||[]).find(x=>x.target==='agents'); const a=(i?.artifacts||[]).find(x=>x.path.endsWith('/AGENTS.md')); if (a) console.log(a.path);
+for (const i of (m.installs||[]).filter(x=>x.target==='agents')) for (const a of i.artifacts||[]) {
+  if (!a.path.endsWith('/AGENTS.md')) continue;
+  try { if (fs.readFileSync(a.path,'utf8').includes('<!-- BEGIN shipframe')) console.log(a.path); } catch {}
+}
 JS
 }
 
@@ -1089,9 +1136,14 @@ run_upgrade() {
       opencode) install_opencode ;;
       codex) install_codex ;;
       agents)
-        local recorded; recorded="$(manifest_agents_file)"
-        [ -n "$recorded" ] && PROJECT_DIR="$(dirname "$recorded")"
-        install_agents ;;
+        local recorded projects=()
+        while IFS= read -r recorded; do [ -n "$recorded" ] && projects+=("$recorded"); done < <(manifest_agents_files)
+        if [ "${#projects[@]}" -eq 0 ]; then
+          echo "⚠ No recorded project still has the ShipFrame AGENTS.md block; refreshing shared skills only."
+          link_skills "$HOME/.agents/skills" "install"
+        else
+          for recorded in "${projects[@]}"; do PROJECT_DIR="$(dirname "$recorded")"; install_agents; done
+        fi ;;
       *) echo "⚠ Skipping unknown recorded target: $t" ;;
     esac
   done
@@ -1157,6 +1209,7 @@ remove_opencode_router() {
   fi
 }
 run_uninstall() {
+  local agents_left=""
   if [ -f "$PROJECT_DIR/.github/workflows/shipframe-review.yml" ] || [ -f "$PROJECT_DIR/.gitlab/ci/shipframe-review.yml" ] || [ -f "$PROJECT_DIR/scripts/sf_pr_review.py" ]; then
     if [ "$YES" = true ]; then
       echo "Removing AI PR/MR reviewer artifacts from $PROJECT_DIR..."
@@ -1189,12 +1242,25 @@ run_uninstall() {
   esac
   case "$TARGET" in openwork) echo "Removing OpenWork shared skills..."; uninstall_openwork_skills ;; esac
   case "$TARGET" in opencode|all) echo "Removing OpenCode artifacts..."; uninstall_symlinked_skills "$HOME/.config/opencode/skills"; remove_opencode_agents; remove_opencode_router ;; esac
-  case "$TARGET" in codex|all) echo "Removing Codex artifacts..."; uninstall_symlinked_skills "$HOME/.agents/skills"; uninstall_symlinked_skills "$HOME/.codex/skills"; remove_codex_block; remove_codex_agents ;; esac
+  case "$TARGET" in codex|all) echo "Removing Codex artifacts..."
+    if [ -n "$(manifest_agents_files)" ]; then echo "  keep $HOME/.agents/skills links (still used by --agents projects)"; else uninstall_symlinked_skills "$HOME/.agents/skills"; fi
+    uninstall_symlinked_skills "$HOME/.codex/skills"; remove_codex_block; remove_codex_agents ;; esac
   case "$TARGET" in agents)
     echo "Removing AGENTS.md-compatible artifacts..."
     remove_managed_block "$PROJECT_DIR/AGENTS.md" "AGENTS.md"
-    if grep -qx codex <<<"$(manifest_targets)"; then echo "  keep $HOME/.agents/skills links (still used by the Codex install)"; else uninstall_symlinked_skills "$HOME/.agents/skills"; fi ;;
+    agents_left="$(manifest_agents_files)"
+    if grep -qx codex <<<"$(manifest_targets)"; then echo "  keep $HOME/.agents/skills links (still used by the Codex install)"
+    elif [ "$YES" = true ] && [ -n "$agents_left" ]; then echo "  keep $HOME/.agents/skills links (still used by other --agents projects)"
+    else uninstall_symlinked_skills "$HOME/.agents/skills"; fi ;;
   esac
+  if [ "$YES" = true ]; then
+    case "$TARGET" in
+      all) forget_targets claude openwork opencode codex ;;
+      claude) forget_targets claude openwork ;;
+      agents) [ -n "$agents_left" ] || forget_targets agents ;;
+      *) forget_targets "$TARGET" ;;
+    esac
+  fi
   if [ "$PURGE" = true ]; then
     if [ "$YES" = true ]; then rm -rf "$PLUGIN_CACHE" "$STATE_DIR"; echo "Purged $PLUGIN_CACHE and $STATE_DIR"; else echo "dry-run: would purge $PLUGIN_CACHE and $STATE_DIR"; fi
   fi
@@ -1320,6 +1386,11 @@ check_project_memory_suggestion() {
 }
 
 case "$ACTION" in
+  init)
+    resolve_source_dir >&2
+    init_args=(--project-dir "$PROJECT_DIR")
+    [ "$DRY_RUN" = false ] || init_args+=(--dry-run)
+    exec node "$SOURCE_DIR/lib/project-init.cjs" "${init_args[@]}" ;;
   version) echo "shipframe $(plugin_version)"; exit 0 ;;
   upgrade) run_upgrade; exit $? ;;
   doctor) run_doctor; exit $? ;;

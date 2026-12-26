@@ -57,6 +57,8 @@ jobs:
         run: node scripts/release-version.cjs check
       - name: Test npm/npx entry point
         run: node tests/test-npm-cli.js
+      - name: Test project init
+        run: node --test tests/test-project-init.js
       - name: Test MCP server
         run: node --test tests/test-mcp-server.js
       - name: Test GitLab MR review helper
@@ -82,6 +84,8 @@ jobs:
       - name: Test npm/npx entry point
         shell: bash
         run: node tests/test-npm-cli.js
+      - name: Test project init
+        run: node --test tests/test-project-init.js
       - name: Stub the codex CLI
         shell: bash
         run: |

@@ -2,13 +2,24 @@
 
 ## Unreleased
 
+### Added
+
+- `shipframe init` detects a project's stack (21 technology packs, monorepos included) and writes a starter `.shipframe/profile.md` with its verification commands and the matching packs' review and release guidance. `--dry-run` previews it; an existing profile is never changed. Also available as `./install.sh init` and `shipframe install init` (Homebrew).
+- The interactive installer menu offers the AGENTS.md target (Cursor, Gemini CLI, Copilot, …) and marks the agents it detects. "Exit" moved from 6 to 7.
+- `--verbose` lists every skill during install, upgrade, and repair.
+- Docs: installing with the open `skills` CLI (`npx skills add juanitourquiza/shipframe`).
+
 ### Changed
 
+- Install output is a summary by default instead of one line per skill, and the banner and colors are left out of logs and pipes. `NO_COLOR` is honoured.
 - Release: opening a post-release checklist issue now closes the older open checklists with a "Superseded by #N" comment, since each new checklist covers every platform for the newest version. The duplicate check no longer pipes into `grep -q` (shellcheck SC2337).
 - `install.sh` no longer pipes into `grep -q` (shellcheck 0.12, SC2337), which also made CI fail. Under `pipefail` the GitHub SSH check could return false even when authentication worked, because `ssh -T git@github.com` exits 1 and `grep -q` can exit early.
 
 ### Fixed
 
+- Native Windows: `package.json` listed only macOS and Linux in `os`, so npm and npx refused to install ShipFrame on Windows (`EBADPLATFORM`) although it has been supported since v1.4.0. The CLI test now installs the packed tarball with npm, on Windows too.
+- `shipframe upgrade` refreshes every project installed with `--agents`; only the last one was recorded before. Re-run `shipframe install --agents` once in older projects to record them.
+- `uninstall` now removes the target from the install state, so a later `upgrade` no longer reinstalls it, and it keeps the shared `~/.agents/skills` links while Codex or another `--agents` project still uses them.
 - GitLab AI MR reviewer: the installer now stops with a clear message when the project's top-level `stages:` list leaves out `test`, the stage the review job runs in, instead of installing a job GitLab rejects with an unknown-stage error (#49). Default stages, and stage forms it cannot read safely (anchors, multiline lists), are left alone.
 
 ## v1.6.3 — 2026-12-08

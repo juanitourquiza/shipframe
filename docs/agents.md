@@ -18,8 +18,8 @@ It does two things:
    `<!-- END shipframe -->`) to `PROJECT_DIR/AGENTS.md` with the routing table and
    lifecycle rules. Your own `AGENTS.md` content is preserved.
 
-Re-run it after upgrading, or run `shipframe upgrade` to refresh every recorded
-target. Remove it with `shipframe uninstall --agents --yes` (from the project
+Run it once in each project. `shipframe upgrade` then refreshes every recorded
+project and target. Remove it with `shipframe uninstall --agents --yes` (from the project
 directory, or with `--project-dir`).
 
 ## Host notes

@@ -12,12 +12,25 @@ const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'))
 const plugin = JSON.parse(fs.readFileSync(path.join(root, '.claude-plugin/plugin.json'), 'utf8'));
 assert.equal(pkg.version, plugin.version, 'package.json and plugin.json versions must match');
 
+// npm and npx refuse to install (EBADPLATFORM) on any platform missing here.
+for (const platform of ['darwin', 'linux', 'win32']) {
+  assert.ok(pkg.os.includes(platform), `package.json "os" must include ${platform}`);
+}
+
 const isWindows = process.platform === 'win32';
 // realpath resolves Windows 8.3 short names (RUNNER~1) so path checks compare like with like.
 const tmp = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'shipframe-npm-')));
 try {
   // npm is npm.cmd on Windows, which needs a shell.
   const tarball = execFileSync('npm', ['pack', '--silent', '--pack-destination', tmp], { cwd: root, encoding: 'utf8', shell: isWindows }).trim().split(/\r?\n/).pop().trim();
+  // Install the tarball with npm itself, so platform limits are enforced as they
+  // are for users; unpacking it by hand below would hide them.
+  const npmProject = path.join(tmp, 'npm-project');
+  fs.mkdirSync(npmProject);
+  fs.writeFileSync(path.join(npmProject, 'package.json'), '{"private":true}\n');
+  execFileSync('npm', ['install', `../${tarball}`, '--no-audit', '--no-fund', '--offline'], { cwd: npmProject, encoding: 'utf8', shell: isWindows });
+  assert.ok(fs.existsSync(path.join(npmProject, 'node_modules', 'shipframe', 'bin', 'shipframe.js')));
+
   // Mirror npx's layout (…/_npx/<hash>/node_modules/shipframe): a node_modules
   // segment above the package root must not filter out the package itself.
   const unpack = path.join(tmp, '_npx', 'node_modules');
@@ -42,6 +55,12 @@ try {
   const version = run(['--version']);
   assert.equal(version.status, 0);
   assert.equal(version.stdout.trim(), `shipframe ${pkg.version}`);
+
+  // init runs from the package without staging a release or needing bash.
+  fs.writeFileSync(path.join(project, 'go.mod'), 'module example.com/app\n');
+  const init = run(['init']);
+  assert.equal(init.status, 0, init.stderr || init.stdout);
+  assert.match(fs.readFileSync(path.join(project, '.shipframe', 'profile.md'), 'utf8'), /^### go$/m);
 
   const install = run(['install', '--agents']);
   assert.equal(install.status, 0, install.stderr || install.stdout);

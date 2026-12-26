@@ -35,7 +35,8 @@
   },
   "os": [
     "darwin",
-    "linux"
+    "linux",
+    "win32"
   ],
   "files": [
     "bin/",
@@ -59,6 +60,6 @@
     "THIRD_PARTY_NOTICES.md"
   ],
   "scripts": {
-    "test": "./tests/test-install.sh && node tests/test-npm-cli.js && node --test tests/test-mcp-server.js"
+    "test": "./tests/test-install.sh && node tests/test-npm-cli.js && node --test tests/test-project-init.js tests/test-mcp-server.js"
   }
 }

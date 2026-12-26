@@ -34,6 +34,12 @@ brew tap juanitourquiza/shipframe && brew install shipframe && shipframe install
 curl -fsSL https://raw.githubusercontent.com/juanitourquiza/shipframe/main/install.sh | bash
 ```
 
+Después, dentro de un proyecto, deja que ShipFrame detecte su stack y sus reglas:
+
+```bash
+npx shipframe init      # crea .shipframe/profile.md; --dry-run para previsualizar
+```
+
 Requisitos: macOS, Linux o Windows (nativo con `npx` y Git for Windows, o WSL), Node.js 18+ y Git. El instalador de
 una línea usa el último tag estable; `SHIPFRAME_REF=main` (o un tag) elige otra
 revisión. Mantenlo al día con `shipframe upgrade` y revísalo con

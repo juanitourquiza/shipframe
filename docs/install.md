@@ -16,6 +16,30 @@ The npm CLI copies the package to `~/.local/share/shipframe/releases/<version>`
 and points a stable `current` link at it, so installed skills keep working after
 the npx cache is cleaned. `npm install -g shipframe` works too.
 
+## Set up a project
+
+```bash
+cd ~/code/my-app
+npx shipframe init --dry-run   # preview
+npx shipframe init             # write .shipframe/profile.md
+```
+
+With Homebrew use `shipframe install init`; from a clone, `./install.sh init
+--project-dir ~/code/my-app`. See [project profiles](project-profiles.md).
+
+## Skills only, with the `skills` CLI
+
+The open [`skills`](https://github.com/vercel-labs/skills) CLI can install
+ShipFrame's skills into the many agents it supports (it needs a recent Node.js):
+
+```bash
+npx skills add juanitourquiza/shipframe --list            # see the skills
+npx skills add juanitourquiza/shipframe --skill code-review
+```
+
+This installs skills only: no agents, hooks, routing block, or `shipframe
+upgrade`. Use `shipframe install` for the full workflow.
+
 ## Windows
 
 Two options:
@@ -157,6 +181,10 @@ shipframe upgrade        # re-run install for every target recorded in install-s
 shipframe --version      # print the installed version
 ./install.sh upgrade     # same, from a local clone or the one-line installer
 ```
+
+`upgrade` covers every project where you ran `install --agents`, as long as its
+`AGENTS.md` still has the ShipFrame block. Installs print a summary; add
+`--verbose` to list every skill.
 
 One-line installs refresh the cached checkout to the latest release tag first.
 Homebrew and npm users upgrade the package (`brew upgrade shipframe`,
