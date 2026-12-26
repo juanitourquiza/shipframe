@@ -42,6 +42,12 @@ brew tap juanitourquiza/shipframe && brew install shipframe && shipframe install
 curl -fsSL https://raw.githubusercontent.com/juanitourquiza/shipframe/main/install.sh | bash
 ```
 
+Then, inside a project, let ShipFrame learn its stack and rules:
+
+```bash
+npx shipframe init      # writes .shipframe/profile.md; --dry-run to preview
+```
+
 Requirements: macOS, Linux, or Windows (native via `npx` with Git for Windows,
 or WSL), Node.js 18+, Git. Keep it
 current with `shipframe upgrade`; check it with `shipframe doctor`. Every option

@@ -1,7 +1,7 @@
 {
   "name": "shipframe",
   "mcpName": "io.github.juanitourquiza/shipframe",
-  "version": "1.6.3",
+  "version": "1.7.0",
   "description": "AI coding workflows for teams that plan, prove, and ship — skills and agents for Claude Code, Codex CLI, OpenCode, and AGENTS.md agents.",
   "keywords": [
     "ai",
@@ -35,7 +35,8 @@
   },
   "os": [
     "darwin",
-    "linux"
+    "linux",
+    "win32"
   ],
   "files": [
     "bin/",
@@ -59,6 +60,6 @@
     "THIRD_PARTY_NOTICES.md"
   ],
   "scripts": {
-    "test": "./tests/test-install.sh && node tests/test-npm-cli.js && node --test tests/test-mcp-server.js"
+    "test": "./tests/test-install.sh && node tests/test-npm-cli.js && node --test tests/test-project-init.js tests/test-mcp-server.js"
   }
 }
