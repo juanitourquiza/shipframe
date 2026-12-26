@@ -40,4 +40,4 @@ Return a concise profile summary:
 **Missing/unclear:** <items or "None">
 ```
 
-If no profile exists, state that ShipFrame will use the generic workflow and recommend creating `.shipframe/profile.md` for repeatable project rules.
+If no profile exists, state that ShipFrame will use the generic workflow and recommend creating `.shipframe/profile.md` for repeatable project rules (`npx shipframe init` writes a starter from the detected stack).
