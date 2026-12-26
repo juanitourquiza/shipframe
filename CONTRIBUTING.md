@@ -89,7 +89,7 @@ CI runs the full list in [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
    secret), and opens bump PRs on the Homebrew tap and landing site (when the
    `SUITE_BUMP_TOKEN` secret is set) and a sha-bump PR on the Hermes plugin
    catalog `NousResearch/hermes-agent` (when the `HERMES_CATALOG_TOKEN` secret,
-   a classic token with `public_repo`, is set).
+   a classic token with `public_repo` and `workflow`, is set).
 3. For stable tags the workflow then opens a "Post-release vX.Y.Z" issue with
    the checklist for every platform (tap, landing, Hermes, ChatGPT/Codex bundle)
    and for updating your own installs (Homebrew, Claude Code plugin, Hermes,

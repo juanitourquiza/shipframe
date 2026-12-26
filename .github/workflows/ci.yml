@@ -61,6 +61,8 @@ jobs:
         run: node --test tests/test-project-init.js
       - name: Test MCP server
         run: node --test tests/test-mcp-server.js
+      - name: Test Hermes catalog bump
+        run: ./tests/test-hermes-bump.sh
       - name: Test GitLab MR review helper
         run: python3 tests/test_pr_review_gitlab.py
       - name: Test GitLab CI include manager
